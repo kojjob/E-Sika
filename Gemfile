@@ -43,7 +43,7 @@ gem "pundit", "~> 2.3"
 gem "money-rails", "~> 1.15"
 
 # For countries and regions
-gem "countries", "~> 5.5"
+gem "countries", "~> 7.1"
 
 # For file uploads
 gem "shrine", "~> 3.5"
