@@ -24,7 +24,7 @@ gem "bcrypt", "~> 3.1.7"
 
 # For multi-tenancy
 # Using Multitenancy gem that's compatible with Rails 8.0
-gem "acts_as_tenant", "~> 0.6.1"
+gem "acts_as_tenant", "~> 1.0.1"
 
 # For soft deletes
 # Using Discard gem that's compatible with Rails 8.0
