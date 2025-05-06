@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" x-data="{ darkMode: localStorage.getItem('darkMode') === 'true' }" x-init="$watch('darkMode', val => document.documentElement.classList.toggle('dark', val))" :class="{ 'dark': darkMode }">
+  <head>
+    <%= render 'shared/analytics' %>
+    <%= render 'shared/critical_css' %>
+    <title><%= @page_title %> | E-Sika</title>
+    <meta name="description" content="<%= @page_description %>">
+    <meta name="keywords" content="<%= @page_keywords %>">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<%= @page_title %>">
+    <meta property="og:description" content="<%= @page_description %>">
+    <meta property="og:site_name" content="E-Sika">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<%= @page_title %>">
+    <meta name="twitter:description" content="<%= @page_description %>">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <% if content_for?(:canonical_url) %>
+      <link rel="canonical" href="<%= content_for(:canonical_url) %>" />
+    <% end %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <% defer_scripts %>
+  </head>
+
+  <body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white transition-colors duration-300">
+    <% cache [current_account, current_customer, 'enhanced_header', request.path] do %>
+      <%= render 'shared/enhanced_header' %>
+    <% end %>
+
+    <!-- Toast notification container -->
+    <div data-controller="toast"
+         data-toast-auto-hide-value="true"
+         data-toast-auto-hide-delay-value="5000"
+         data-toast-max-toasts-value="5"
+         data-toast-position-value="top-right"
+         class="fixed inset-x-0 top-4 z-50 flex flex-col items-center space-y-4 sm:pr-6 pointer-events-none">
+      <div data-toast-target="container" class="flex flex-col items-center space-y-2 sm:items-end"></div>
+    </div>
+
+    <!-- Initialize flash messages as toasts -->
+    <% if notice.present? || alert.present? %>
+      <script type="module">
+        import { showSuccessToast, showErrorToast } from '<%= asset_path('helpers/toast_helper.js') %>';
+
+        document.addEventListener("DOMContentLoaded", function() {
+          <% if notice.present? %>
+            showSuccessToast("<%= j notice %>");
+          <% end %>
+
+          <% if alert.present? %>
+            showErrorToast("<%= j alert %>");
+          <% end %>
+        });
+      </script>
+    <% end %>
+
+    <main class="">
+      <%= yield %>
+    </main>
+
+    <% cache ['enhanced_footer', current_account] do %>
+      <%= render 'shared/enhanced_footer' %>
+    <% end %>
+
+    <%= yield :javascript if content_for?(:javascript) %>
+  </body>
+</html>

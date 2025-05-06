@@ -1,0 +1,955 @@
+<!-- Welcome Banner -->
+<div class="mb-8">
+  <div class="rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 p-6 relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-full h-full">
+      <!-- Decorative elements -->
+      <div class="absolute right-0 top-0 w-64 h-64 bg-white opacity-10 rounded-full -mt-20 -mr-20"></div>
+      <div class="absolute left-0 bottom-0 w-40 h-40 bg-white opacity-10 rounded-full -mb-10 -ml-10"></div>
+      <svg class="absolute right-0 top-0 h-full opacity-20" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M0,0 L100,0 L100,100 Z" fill="#fff"></path>
+      </svg>
+    </div>
+    <div class="relative z-10 md:flex md:items-center md:justify-between">
+      <div class="text-white md:flex-1">
+        <div class="flex items-center">
+          <% current_time = Time.now.hour %>
+          <% greeting = current_time < 12 ? "Good Morning" : (current_time < 18 ? "Good Afternoon" : "Good Evening") %>
+          <h2 class="text-2xl font-bold mb-1"><%= greeting %>, <%= current_account&.name&.split(' ')&.first || 'Admin' %> 👋</h2>
+          <div class="ml-auto md:hidden">
+            <span class="text-xs bg-white bg-opacity-20 px-2 py-1 rounded-full text-white"><%= Time.now.strftime("%b %d, %Y") %></span>
+          </div>
+        </div>
+        <p class="text-indigo-100 mb-4">Welcome to your E-Sika dashboard. Here's what's happening with your store today.</p>
+
+        <!-- Stats summary -->
+        <div class="hidden md:flex space-x-6 mt-2">
+          <div>
+            <span class="text-white text-opacity-80 text-sm">Products</span>
+            <p class="text-white font-bold text-xl"><%= @products_count %></p>
+          </div>
+          <div>
+            <span class="text-white text-opacity-80 text-sm">Orders</span>
+            <p class="text-white font-bold text-xl"><%= @orders_count %></p>
+          </div>
+          <div>
+            <span class="text-white text-opacity-80 text-sm">Customers</span>
+            <p class="text-white font-bold text-xl"><%= @customers_count %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 md:mt-0 md:ml-6 flex flex-col md:items-end">
+        <div class="hidden md:block mb-2">
+          <span class="text-xs bg-white bg-opacity-20 px-2 py-1 rounded-full text-white"><%= Time.now.strftime("%b %d, %Y") %></span>
+        </div>
+        <div class="flex space-x-2">
+          <%= link_to new_admin_product_path, class: "bg-white text-indigo-600 px-4 py-2 rounded-md font-medium flex items-center hover:bg-indigo-50 transition-colors" do %>
+            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"></path>
+            </svg>
+            Add Product
+          <% end %>
+          <button class="bg-indigo-500 bg-opacity-30 text-white px-4 py-2 rounded-md font-medium flex items-center hover:bg-opacity-40 transition-colors">
+            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+            </svg>
+            Export
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="mb-8">
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+    <div class="p-6">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <%= link_to new_admin_product_path, class: "flex flex-col items-center justify-center p-4 rounded-lg bg-indigo-50 hover:bg-indigo-100 transition-colors" do %>
+          <div class="h-12 w-12 bg-indigo-100 rounded-full flex items-center justify-center mb-2">
+            <svg class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+          </div>
+          <span class="text-sm font-medium text-gray-900">New Product</span>
+        <% end %>
+
+        <%= link_to new_admin_product_category_path, class: "flex flex-col items-center justify-center p-4 rounded-lg bg-purple-50 hover:bg-purple-100 transition-colors" do %>
+          <div class="h-12 w-12 bg-purple-100 rounded-full flex items-center justify-center mb-2">
+            <svg class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+            </svg>
+          </div>
+          <span class="text-sm font-medium text-gray-900">New Category</span>
+        <% end %>
+
+        <%= link_to new_admin_discount_path, class: "flex flex-col items-center justify-center p-4 rounded-lg bg-pink-50 hover:bg-pink-100 transition-colors" do %>
+          <div class="h-12 w-12 bg-pink-100 rounded-full flex items-center justify-center mb-2">
+            <svg class="h-6 w-6 text-pink-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <span class="text-sm font-medium text-gray-900">New Discount</span>
+        <% end %>
+
+        <%= link_to admin_orders_path, class: "flex flex-col items-center justify-center p-4 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors" do %>
+          <div class="h-12 w-12 bg-blue-100 rounded-full flex items-center justify-center mb-2">
+            <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </div>
+          <span class="text-sm font-medium text-gray-900">View Orders</span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-8">
+  <!-- Products Card -->
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+    <div class="p-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-500">Total Products</p>
+          <h3 class="text-2xl font-bold text-gray-900 mt-1"><%= @products_count %></h3>
+        </div>
+        <div class="h-12 w-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+          <svg class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center text-sm">
+        <span class="text-green-500 font-medium flex items-center">
+          <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"></path>
+          </svg>
+          12% increase
+        </span>
+        <span class="text-gray-500 ml-2">from last month</span>
+      </div>
+    </div>
+    <div class="bg-gray-50 px-5 py-3 border-t border-gray-100">
+      <%= link_to admin_products_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-800 flex items-center" do %>
+        View all products
+        <svg class="ml-1 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+        </svg>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Orders Card -->
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+    <div class="p-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-500">Total Orders</p>
+          <h3 class="text-2xl font-bold text-gray-900 mt-1"><%= @orders_count %></h3>
+        </div>
+        <div class="h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center">
+          <svg class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center text-sm">
+        <span class="text-green-500 font-medium flex items-center">
+          <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"></path>
+          </svg>
+          8% increase
+        </span>
+        <span class="text-gray-500 ml-2">from last month</span>
+      </div>
+    </div>
+    <div class="bg-gray-50 px-5 py-3 border-t border-gray-100">
+      <%= link_to admin_orders_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-800 flex items-center" do %>
+        View all orders
+        <svg class="ml-1 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+        </svg>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Customers Card -->
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+    <div class="p-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-500">Total Customers</p>
+          <h3 class="text-2xl font-bold text-gray-900 mt-1"><%= @customers_count %></h3>
+        </div>
+        <div class="h-12 w-12 bg-pink-100 rounded-lg flex items-center justify-center">
+          <svg class="h-6 w-6 text-pink-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center text-sm">
+        <span class="text-green-500 font-medium flex items-center">
+          <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"></path>
+          </svg>
+          5% increase
+        </span>
+        <span class="text-gray-500 ml-2">from last month</span>
+      </div>
+    </div>
+    <div class="bg-gray-50 px-5 py-3 border-t border-gray-100">
+      <%= link_to admin_customers_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-800 flex items-center" do %>
+        View all customers
+        <svg class="ml-1 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+        </svg>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Performance Chart -->
+<div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 p-6 mb-8" x-data="{
+  timeframe: 'weekly',
+  chart: null,
+  chartData: {
+    weekly: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      datasets: [{
+        label: 'Sales',
+        data: [1200, 2400, 1800, 3600, 2100, 3000, 2500],
+        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+        borderColor: 'rgba(79, 70, 229, 1)',
+        borderWidth: 2,
+        borderRadius: 4,
+        tension: 0.3,
+        pointBackgroundColor: 'rgba(79, 70, 229, 1)',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6
+      }]
+    },
+    monthly: {
+      labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+      datasets: [{
+        label: 'Sales',
+        data: [8500, 12000, 15000, 10000],
+        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+        borderColor: 'rgba(79, 70, 229, 1)',
+        borderWidth: 2,
+        borderRadius: 4,
+        tension: 0.3,
+        pointBackgroundColor: 'rgba(79, 70, 229, 1)',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6
+      }]
+    },
+    yearly: {
+      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      datasets: [{
+        label: 'Sales',
+        data: [25000, 30000, 45000, 52000, 48000, 35000, 40000, 42000, 50000, 55000, 60000, 58000],
+        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+        borderColor: 'rgba(79, 70, 229, 1)',
+        borderWidth: 2,
+        borderRadius: 4,
+        tension: 0.3,
+        pointBackgroundColor: 'rgba(79, 70, 229, 1)',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6
+      }]
+    }
+  },
+  init() {
+    this.initChart();
+    this.$watch('timeframe', () => this.updateChart());
+    this.$watch('darkMode', () => this.updateChartTheme());
+  },
+  initChart() {
+    const ctx = this.$refs.canvas.getContext('2d');
+
+    // Set default chart options
+    Chart.defaults.font.family = "'Inter', sans-serif";
+
+    this.chart = new Chart(ctx, {
+      type: 'line',
+      data: this.chartData[this.timeframe],
+      options: this.getChartOptions()
+    });
+
+    // Initial theme setup
+    this.updateChartTheme();
+  },
+  updateChart() {
+    if (!this.chart) return;
+
+    this.chart.data = this.chartData[this.timeframe];
+    this.chart.options = this.getChartOptions();
+    this.chart.update();
+  },
+  updateChartTheme() {
+    if (!this.chart) return;
+
+    const isDark = document.documentElement.classList.contains('dark');
+
+    // Update colors based on theme
+    const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+    const textColor = isDark ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)';
+
+    this.chart.options.scales.x.grid.color = gridColor;
+    this.chart.options.scales.y.grid.color = gridColor;
+    this.chart.options.scales.x.ticks.color = textColor;
+    this.chart.options.scales.y.ticks.color = textColor;
+
+    this.chart.update();
+  },
+  getChartOptions() {
+    const isDark = document.documentElement.classList.contains('dark');
+    const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+    const textColor = isDark ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)';
+
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: false
+        },
+        tooltip: {
+          backgroundColor: isDark ? 'rgba(17, 24, 39, 0.9)' : 'rgba(255, 255, 255, 0.9)',
+          titleColor: isDark ? '#fff' : '#111',
+          bodyColor: isDark ? '#e5e7eb' : '#333',
+          borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.1)',
+          borderWidth: 1,
+          padding: 12,
+          cornerRadius: 8,
+          displayColors: false,
+          callbacks: {
+            label: function(context) {
+              return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD'
+              }).format(context.raw);
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: {
+            display: true,
+            color: gridColor,
+            drawBorder: false
+          },
+          ticks: {
+            color: textColor,
+            padding: 10,
+            font: {
+              size: 11
+            }
+          }
+        },
+        y: {
+          grid: {
+            display: true,
+            color: gridColor,
+            drawBorder: false
+          },
+          ticks: {
+            color: textColor,
+            padding: 10,
+            font: {
+              size: 11
+            },
+            callback: function(value) {
+              return '$' + value.toLocaleString();
+            }
+          },
+          beginAtZero: true
+        }
+      },
+      interaction: {
+        mode: 'index',
+        intersect: false
+      },
+      animation: {
+        duration: 1000
+      }
+    };
+  },
+  formatCurrency(value) {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+  }
+}">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+    <h3 class="text-lg font-semibold text-gray-900 mb-2 md:mb-0">Sales Performance</h3>
+    <div class="flex space-x-2">
+      <button @click="timeframe = 'weekly'"
+              :class="timeframe === 'weekly' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:bg-opacity-50 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'"
+              class="px-3 py-1 text-sm rounded-md font-medium transition-colors">
+        Weekly
+      </button>
+      <button @click="timeframe = 'monthly'"
+              :class="timeframe === 'monthly' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:bg-opacity-50 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'"
+              class="px-3 py-1 text-sm rounded-md font-medium transition-colors">
+        Monthly
+      </button>
+      <button @click="timeframe = 'yearly'"
+              :class="timeframe === 'yearly' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:bg-opacity-50 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'"
+              class="px-3 py-1 text-sm rounded-md font-medium transition-colors">
+        Yearly
+      </button>
+    </div>
+  </div>
+
+  <div class="relative h-64">
+    <canvas x-ref="canvas" class="w-full h-full"></canvas>
+  </div>
+
+  <!-- Summary stats -->
+  <div class="mt-6 pt-4 border-t border-gray-100 dark:border-gray-700 grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800 transition-colors">
+      <p class="text-xs text-gray-500 dark:text-gray-400">Total Sales</p>
+      <p class="text-lg font-semibold text-gray-900 dark:text-white">$14,100</p>
+      <p class="text-xs text-green-500 flex items-center">
+        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"></path>
+        </svg>
+        12% increase
+      </p>
+    </div>
+    <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800 transition-colors">
+      <p class="text-xs text-gray-500 dark:text-gray-400">Avg. Order Value</p>
+      <p class="text-lg font-semibold text-gray-900 dark:text-white">$235</p>
+      <p class="text-xs text-green-500 flex items-center">
+        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"></path>
+        </svg>
+        5% increase
+      </p>
+    </div>
+    <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800 transition-colors">
+      <p class="text-xs text-gray-500 dark:text-gray-400">Conversion Rate</p>
+      <p class="text-lg font-semibold text-gray-900 dark:text-white">3.2%</p>
+      <p class="text-xs text-green-500 flex items-center">
+        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"></path>
+        </svg>
+        0.5% increase
+      </p>
+    </div>
+    <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800 transition-colors">
+      <p class="text-xs text-gray-500 dark:text-gray-400">Total Orders</p>
+      <p class="text-lg font-semibold text-gray-900 dark:text-white"><%= @orders_count %></p>
+      <p class="text-xs text-green-500 flex items-center">
+        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"></path>
+        </svg>
+        8% increase
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 mb-8">
+  <div class="p-6">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-lg font-semibold text-gray-900">Recent Orders</h3>
+      <%= link_to admin_orders_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-800 flex items-center" do %>
+        View all
+        <svg class="ml-1 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+        </svg>
+      <% end %>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full">
+        <thead>
+          <tr class="border-b border-gray-200">
+            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order</th>
+            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+            <th class="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <% if @recent_orders.any? %>
+            <% @recent_orders.each do |order| %>
+              <tr class="hover:bg-gray-50">
+                <td class="px-3 py-4 whitespace-nowrap text-sm font-medium text-indigo-600">#<%= order.order_number %></td>
+                <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500"><%= order.created_at.strftime("%b %d, %Y") %></td>
+                <td class="px-3 py-4 whitespace-nowrap">
+                  <div class="flex items-center">
+                    <div class="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-800 font-medium">
+                      <%= order.customer.full_name.first.upcase %>
+                    </div>
+                    <div class="ml-3">
+                      <p class="text-sm font-medium text-gray-900"><%= order.customer.full_name %></p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-3 py-4 whitespace-nowrap">
+                  <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium <%= order.paid? ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' %>">
+                    <%= order.status.titleize %>
+                  </span>
+                </td>
+                <td class="px-3 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= number_to_currency(order.total_price) %></td>
+                <td class="px-3 py-4 whitespace-nowrap text-right text-sm font-medium">
+                  <%= link_to admin_order_path(order), class: "text-indigo-600 hover:text-indigo-900 inline-flex items-center" do %>
+                    View
+                    <svg class="ml-1 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                    </svg>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="6" class="px-3 py-8 text-sm text-gray-500 text-center">No orders yet</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Three-column layout for bottom widgets -->
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+  <!-- Popular Products -->
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Popular Products</h3>
+        <%= link_to admin_products_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 flex items-center transition-colors" do %>
+          View all
+          <svg class="ml-1 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+          </svg>
+        <% end %>
+      </div>
+
+      <div class="space-y-4">
+        <% if @products_count > 0 %>
+          <% 3.times do |i| %>
+            <div class="flex items-center p-4 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-md border border-transparent hover:border-gray-200 dark:hover:border-gray-700">
+              <div class="h-14 w-14 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md">
+                <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+              </div>
+              <div class="ml-4 flex-1">
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white">Premium Product <%= i + 1 %></h4>
+                <div class="flex items-center mt-1">
+                  <div class="flex">
+                    <% rating = i == 0 ? 5 : (i == 1 ? 4 : 4.5) %>
+                    <% full_stars = rating.to_i %>
+                    <% half_star = (rating - full_stars) >= 0.5 %>
+
+                    <% full_stars.times do %>
+                      <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                    <% end %>
+
+                    <% if half_star %>
+                      <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                        <defs>
+                          <linearGradient id="half-gradient-<%= i %>" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="50%" stop-color="currentColor" />
+                            <stop offset="50%" stop-color="#D1D5DB" />
+                          </linearGradient>
+                        </defs>
+                        <path fill="url(#half-gradient-<%= i %>)" d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                    <% end %>
+
+                    <% (5 - full_stars - (half_star ? 1 : 0)).times do %>
+                      <svg class="w-4 h-4 text-gray-300 dark:text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                    <% end %>
+                  </div>
+                  <span class="text-xs text-gray-500 dark:text-gray-400 ml-1">(<%= 42 + (i * 15) %>)</span>
+                </div>
+                <div class="mt-1">
+                  <span class="text-xs text-gray-500 dark:text-gray-400">
+                    <%= i == 0 ? 'In stock' : (i == 1 ? 'Low stock' : 'Out of stock') %>
+                  </span>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-medium text-gray-900 dark:text-white">$<%= 99.99 + (i * 50) %></div>
+                <div class="text-xs text-gray-500 dark:text-gray-400 line-through">$<%= 129.99 + (i * 50) %></div>
+              </div>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+            No products available
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar / Upcoming Events -->
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100" x-data="{
+    currentMonth: new Date().getMonth(),
+    currentYear: new Date().getFullYear(),
+    today: new Date().getDate(),
+    days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    events: [
+      { date: new Date().getDate() + 2, title: 'Product Launch', type: 'important', time: '10:00 AM' },
+      { date: new Date().getDate() - 1, title: 'Team Meeting', type: 'regular', time: '2:30 PM' },
+      { date: new Date().getDate() + 5, title: 'Marketing Campaign', type: 'regular', time: '9:00 AM' },
+      { date: new Date().getDate() + 3, title: 'Client Presentation', type: 'important', time: '11:30 AM' },
+      { date: new Date().getDate() + 7, title: 'Strategy Planning', type: 'regular', time: '3:00 PM' }
+    ],
+    selectedDay: null,
+    selectedDayEvents: [],
+    getDaysInMonth(month, year) {
+      return new Date(year, month + 1, 0).getDate();
+    },
+    getFirstDayOfMonth(month, year) {
+      return new Date(year, month, 1).getDay();
+    },
+    getMonthName(month) {
+      return new Date(0, month).toLocaleString('default', { month: 'long' });
+    },
+    hasEvent(day) {
+      return this.events.some(event => event.date === day);
+    },
+    getEvent(day) {
+      return this.events.find(event => event.date === day);
+    },
+    getEventsForDay(day) {
+      return this.events.filter(event => event.date === day);
+    },
+    selectDay(day) {
+      this.selectedDay = day;
+      this.selectedDayEvents = this.getEventsForDay(day);
+    },
+    nextMonth() {
+      if (this.currentMonth === 11) {
+        this.currentMonth = 0;
+        this.currentYear++;
+      } else {
+        this.currentMonth++;
+      }
+      this.selectedDay = null;
+    },
+    prevMonth() {
+      if (this.currentMonth === 0) {
+        this.currentMonth = 11;
+        this.currentYear--;
+      } else {
+        this.currentMonth--;
+      }
+      this.selectedDay = null;
+    },
+    isToday(day) {
+      return day === this.today &&
+             new Date().getMonth() === this.currentMonth &&
+             new Date().getFullYear() === this.currentYear;
+    },
+    formatEventTime(time) {
+      return time;
+    }
+  }">
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Calendar</h3>
+        <div class="flex space-x-1">
+          <button @click="prevMonth" class="p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+            <svg class="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button @click="nextMonth" class="p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+            <svg class="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Calendar header -->
+      <div class="mb-4 text-center">
+        <h4 class="text-md font-medium text-gray-900 dark:text-white" x-text="getMonthName(currentMonth) + ' ' + currentYear"></h4>
+      </div>
+
+      <!-- Calendar grid -->
+      <div class="grid grid-cols-7 gap-1 mb-4">
+        <!-- Day names -->
+        <template x-for="day in days" :key="day">
+          <div class="text-xs font-medium text-gray-500 dark:text-gray-400 text-center py-1">
+            <span x-text="day"></span>
+          </div>
+        </template>
+
+        <!-- Empty cells for days before the first day of the month -->
+        <template x-for="blank in getFirstDayOfMonth(currentMonth, currentYear)" :key="'blank-' + blank">
+          <div class="h-9 rounded-md"></div>
+        </template>
+
+        <!-- Days of the month -->
+        <template x-for="day in getDaysInMonth(currentMonth, currentYear)" :key="day">
+          <div
+            @click="selectDay(day)"
+            :class="{
+              'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:bg-opacity-50 dark:text-indigo-200': isToday(day),
+              'bg-indigo-50 text-indigo-700 dark:bg-indigo-900 dark:bg-opacity-30 dark:text-indigo-300 ring-2 ring-indigo-500 dark:ring-indigo-400': selectedDay === day && !isToday(day),
+              'hover:bg-gray-100 dark:hover:bg-gray-800': !(isToday(day) || selectedDay === day)
+            }"
+            class="h-9 rounded-md flex items-center justify-center text-sm relative cursor-pointer transition-all duration-200 transform hover:scale-105"
+          >
+            <span x-text="day"></span>
+            <div class="absolute bottom-1 flex space-x-0.5 items-center justify-center">
+              <template x-for="(event, index) in getEventsForDay(day)" :key="index">
+                <div
+                  :class="{
+                    'bg-red-500': event.type === 'important',
+                    'bg-blue-500': event.type === 'regular'
+                  }"
+                  class="w-1.5 h-1.5 rounded-full">
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Selected day events or upcoming events -->
+      <div class="mt-6 pt-4 border-t border-gray-100 dark:border-gray-700">
+        <div x-show="selectedDay !== null">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">
+              Events for <span x-text="getMonthName(currentMonth) + ' ' + selectedDay"></span>
+            </h4>
+            <button @click="selectedDay = null" class="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300">
+              Show all events
+            </button>
+          </div>
+          <div class="space-y-3" x-show="selectedDayEvents.length > 0">
+            <template x-for="(event, index) in selectedDayEvents" :key="index">
+              <div class="flex items-start p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                <div
+                  :class="{
+                    'bg-red-500': event.type === 'important',
+                    'bg-blue-500': event.type === 'regular'
+                  }"
+                  class="h-3 w-3 mt-1.5 rounded-full flex-shrink-0">
+                </div>
+                <div class="ml-2 flex-1">
+                  <p class="text-sm font-medium text-gray-900 dark:text-white" x-text="event.title"></p>
+                  <p class="text-xs text-gray-500 dark:text-gray-400" x-text="event.time"></p>
+                </div>
+                <button class="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300">
+                  Details
+                </button>
+              </div>
+            </template>
+          </div>
+          <div x-show="selectedDayEvents.length === 0" class="py-3 text-center text-sm text-gray-500 dark:text-gray-400">
+            No events scheduled for this day
+          </div>
+        </div>
+
+        <div x-show="selectedDay === null">
+          <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">Upcoming Events</h4>
+          <div class="space-y-3">
+            <div class="flex items-start p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+              <div class="h-3 w-3 mt-1.5 rounded-full bg-red-500 flex-shrink-0"></div>
+              <div class="ml-2 flex-1">
+                <p class="text-sm font-medium text-gray-900 dark:text-white">Product Launch</p>
+                <div class="flex items-center">
+                  <p class="text-xs text-gray-500 dark:text-gray-400">In 2 days</p>
+                  <span class="mx-1 text-gray-300 dark:text-gray-600">•</span>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">10:00 AM</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-start p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+              <div class="h-3 w-3 mt-1.5 rounded-full bg-red-500 flex-shrink-0"></div>
+              <div class="ml-2 flex-1">
+                <p class="text-sm font-medium text-gray-900 dark:text-white">Client Presentation</p>
+                <div class="flex items-center">
+                  <p class="text-xs text-gray-500 dark:text-gray-400">In 3 days</p>
+                  <span class="mx-1 text-gray-300 dark:text-gray-600">•</span>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">11:30 AM</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-start p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+              <div class="h-3 w-3 mt-1.5 rounded-full bg-blue-500 flex-shrink-0"></div>
+              <div class="ml-2 flex-1">
+                <p class="text-sm font-medium text-gray-900 dark:text-white">Marketing Campaign</p>
+                <div class="flex items-center">
+                  <p class="text-xs text-gray-500 dark:text-gray-400">In 5 days</p>
+                  <span class="mx-1 text-gray-300 dark:text-gray-600">•</span>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">9:00 AM</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-start p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+              <div class="h-3 w-3 mt-1.5 rounded-full bg-blue-500 flex-shrink-0"></div>
+              <div class="ml-2 flex-1">
+                <p class="text-sm font-medium text-gray-900 dark:text-white">Strategy Planning</p>
+                <div class="flex items-center">
+                  <p class="text-xs text-gray-500 dark:text-gray-400">In 7 days</p>
+                  <span class="mx-1 text-gray-300 dark:text-gray-600">•</span>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">3:00 PM</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team Members -->
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Team Members</h3>
+        <%= link_to admin_users_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 flex items-center transition-colors" do %>
+          View all
+          <svg class="ml-1 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+          </svg>
+        <% end %>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex items-center p-4 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300 border border-transparent hover:border-gray-200 dark:hover:border-gray-700">
+          <div class="relative">
+            <div class="h-12 w-12 rounded-full bg-gradient-to-r from-indigo-500 to-blue-600 flex items-center justify-center text-white font-medium shadow-md">
+              A
+            </div>
+            <div class="absolute -bottom-1 -right-1 h-4 w-4 rounded-full bg-green-500 border-2 border-white dark:border-gray-800"></div>
+          </div>
+          <div class="ml-3 flex-1">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Admin User</h4>
+            <div class="flex items-center">
+              <p class="text-xs text-gray-500 dark:text-gray-400">Administrator</p>
+              <span class="inline-flex items-center ml-2 px-1.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:bg-opacity-50 dark:text-indigo-300">
+                Owner
+              </span>
+            </div>
+          </div>
+          <div>
+            <button class="px-3 py-1.5 text-xs bg-indigo-600 text-white rounded-md font-medium hover:bg-indigo-700 transition-colors shadow-sm flex items-center">
+              <svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+              Message
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center p-4 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300 border border-transparent hover:border-gray-200 dark:hover:border-gray-700">
+          <div class="relative">
+            <div class="h-12 w-12 rounded-full bg-gradient-to-r from-purple-500 to-pink-600 flex items-center justify-center text-white font-medium shadow-md">
+              S
+            </div>
+            <div class="absolute -bottom-1 -right-1 h-4 w-4 rounded-full bg-gray-400 border-2 border-white dark:border-gray-800"></div>
+          </div>
+          <div class="ml-3 flex-1">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Store Manager</h4>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Last active 2 hours ago</p>
+          </div>
+          <div>
+            <button class="px-3 py-1.5 text-xs bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 rounded-md font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors shadow-sm flex items-center">
+              <svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+              Message
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center p-4 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300 border border-transparent hover:border-gray-200 dark:hover:border-gray-700">
+          <div class="relative">
+            <div class="h-12 w-12 rounded-full bg-gradient-to-r from-pink-500 to-rose-600 flex items-center justify-center text-white font-medium shadow-md">
+              E
+            </div>
+            <div class="absolute -bottom-1 -right-1 h-4 w-4 rounded-full bg-green-500 border-2 border-white dark:border-gray-800"></div>
+          </div>
+          <div class="ml-3 flex-1">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">E-Commerce Specialist</h4>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Currently online</p>
+          </div>
+          <div>
+            <button class="px-3 py-1.5 text-xs bg-indigo-600 text-white rounded-md font-medium hover:bg-indigo-700 transition-colors shadow-sm flex items-center">
+              <svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+              Message
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center p-4 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300 border border-transparent hover:border-gray-200 dark:hover:border-gray-700">
+          <div class="relative">
+            <div class="h-12 w-12 rounded-full bg-gradient-to-r from-blue-500 to-cyan-600 flex items-center justify-center text-white font-medium shadow-md">
+              M
+            </div>
+            <div class="absolute -bottom-1 -right-1 h-4 w-4 rounded-full bg-yellow-500 border-2 border-white dark:border-gray-800"></div>
+          </div>
+          <div class="ml-3 flex-1">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Marketing Director</h4>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Away for 15 minutes</p>
+          </div>
+          <div>
+            <button class="px-3 py-1.5 text-xs bg-indigo-600 text-white rounded-md font-medium hover:bg-indigo-700 transition-colors shadow-sm flex items-center">
+              <svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+              Message
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center p-4 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300 border border-transparent hover:border-gray-200 dark:hover:border-gray-700">
+          <div class="relative">
+            <div class="h-12 w-12 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 flex items-center justify-center text-white font-medium shadow-md">
+              D
+            </div>
+            <div class="absolute -bottom-1 -right-1 h-4 w-4 rounded-full bg-green-500 border-2 border-white dark:border-gray-800"></div>
+          </div>
+          <div class="ml-3 flex-1">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Design Lead</h4>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Currently online</p>
+          </div>
+          <div>
+            <button class="px-3 py-1.5 text-xs bg-indigo-600 text-white rounded-md font-medium hover:bg-indigo-700 transition-colors shadow-sm flex items-center">
+              <svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+              Message
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

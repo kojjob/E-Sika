@@ -1,0 +1,613 @@
+<!-- Multi-step Checkout Page -->
+<div class="bg-gray-50 py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+      <!-- Store Logo -->
+      <div class="flex justify-center mb-8">
+        <%= link_to root_path do %>
+          <% if current_storefront.logo.attached? %>
+            <%= image_tag current_storefront.logo.variant(resize_to_fit: [240, 80]), alt: current_storefront.name, class: "h-12 w-auto" %>
+          <% else %>
+            <h1 class="text-2xl font-bold text-gray-900"><%= current_storefront.name %></h1>
+          <% end %>
+        <% end %>
+      </div>
+      
+      <!-- Checkout Container -->
+      <div class="bg-white shadow overflow-hidden sm:rounded-lg" 
+           data-controller="checkout" 
+           data-checkout-current-step-value="0"
+           data-checkout-total-steps-value="3"
+           data-checkout-cart-update-url-value="<%= cart_update_path %>"
+           data-checkout-shipping-rates-url-value="<%= shipping_rates_path %>"
+           data-checkout-apply-coupon-url-value="<%= apply_coupon_path %>"
+           data-stripe-key="<%= Rails.configuration.stripe[:publishable_key] %>">
+        
+        <!-- Error Message Container -->
+        <div class="checkout-errors hidden p-4 bg-red-50 border-l-4 border-red-400 text-red-700 mt-4 mb-4 mx-4"></div>
+        
+        <!-- Checkout Progress -->
+        <div class="px-4 py-5 border-b border-gray-200 sm:px-6">
+          <ol class="flex items-center justify-center">
+            <% steps = ['Shipping', 'Billing', 'Payment'] %>
+            <% steps.each_with_index do |step, index| %>
+              <li class="relative pr-8 sm:pr-20">
+                <!-- Step Indicator -->
+                <div class="flex items-center">
+                  <div data-checkout-target="stepIndicator" class="<%= index == 0 ? 'border-blue-600 text-blue-600' : 'border-gray-300 text-gray-500' %> w-10 h-10 flex items-center justify-center border-2 rounded-full font-medium">
+                    <%= index + 1 %>
+                  </div>
+                  <div class="<%= index < steps.size - 1 ? 'block' : 'hidden' %> absolute top-0 right-0 h-full w-5 sm:w-16 flex items-center justify-center">
+                    <div class="h-0.5 w-full bg-gray-200"></div>
+                  </div>
+                </div>
+                <div class="mt-2 min-w-max text-xs font-medium text-gray-500 text-center"><%= step %></div>
+              </li>
+            <% end %>
+          </ol>
+        </div>
+        
+        <!-- Checkout Form -->
+        <%= form_with url: create_order_path, method: :post, id: "checkout-form" do %>
+          <!-- Step 1: Shipping Information -->
+          <div data-checkout-target="step" class="p-6 sm:p-8">
+            <div class="space-y-8">
+              <div>
+                <h2 class="text-xl font-medium text-gray-900">Shipping Information</h2>
+                <p class="mt-1 text-sm text-gray-500">Enter your shipping details and delivery preferences.</p>
+              </div>
+              
+              <!-- Contact Information -->
+              <div>
+                <h3 class="text-lg font-medium text-gray-900">Contact</h3>
+                <div class="mt-3 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                  <div class="sm:col-span-3">
+                    <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+                    <div class="mt-1">
+                      <input type="email" name="email" id="email" autocomplete="email" value="<%= current_customer&.email %>" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required data-label="Email">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="phone" class="block text-sm font-medium text-gray-700">Phone</label>
+                    <div class="mt-1">
+                      <input type="tel" name="phone" id="phone" autocomplete="tel" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required data-label="Phone">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Shipping Address -->
+              <div data-checkout-target="shippingForm">
+                <h3 class="text-lg font-medium text-gray-900">Shipping Address</h3>
+                <div class="mt-3 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                  <div class="sm:col-span-3">
+                    <label for="shipping[first_name]" class="block text-sm font-medium text-gray-700">First name</label>
+                    <div class="mt-1">
+                      <input type="text" name="shipping[first_name]" id="shipping-first-name" autocomplete="given-name" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required data-label="First name">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="shipping[last_name]" class="block text-sm font-medium text-gray-700">Last name</label>
+                    <div class="mt-1">
+                      <input type="text" name="shipping[last_name]" id="shipping-last-name" autocomplete="family-name" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required data-label="Last name">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-6">
+                    <label for="shipping[address1]" class="block text-sm font-medium text-gray-700">Address</label>
+                    <div class="mt-1">
+                      <input type="text" name="shipping[address1]" id="shipping-address1" autocomplete="street-address" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm address-autocomplete" data-address-type="shipping" required data-label="Address">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-6">
+                    <label for="shipping[address2]" class="block text-sm font-medium text-gray-700">Apartment, suite, etc.</label>
+                    <div class="mt-1">
+                      <input type="text" name="shipping[address2]" id="shipping-address2" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="shipping[city]" class="block text-sm font-medium text-gray-700">City</label>
+                    <div class="mt-1">
+                      <input type="text" name="shipping[city]" id="shipping-city" autocomplete="address-level2" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required data-label="City">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="shipping[province]" class="block text-sm font-medium text-gray-700">State / Province</label>
+                    <div class="mt-1">
+                      <input type="text" name="shipping[province]" id="shipping-province" autocomplete="address-level1" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required data-label="State/Province">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="shipping[zip]" class="block text-sm font-medium text-gray-700">ZIP / Postal code</label>
+                    <div class="mt-1">
+                      <input type="text" name="shipping[zip]" id="shipping-zip" autocomplete="postal-code" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required data-label="ZIP/Postal code">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="shipping[country]" class="block text-sm font-medium text-gray-700">Country</label>
+                    <div class="mt-1">
+                      <select id="shipping-country" name="shipping[country]" autocomplete="country-name" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required data-label="Country">
+                        <option value="US">United States</option>
+                        <option value="CA">Canada</option>
+                        <option value="GB">United Kingdom</option>
+                        <option value="AU">Australia</option>
+                        <!-- Add more countries as needed -->
+                      </select>
+                    </div>
+                  </div>
+                  <div class="sm:col-span-6">
+                    <label for="shipping[company]" class="block text-sm font-medium text-gray-700">Company (optional)</label>
+                    <div class="mt-1">
+                      <input type="text" name="shipping[company]" id="shipping-company" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Shipping Methods -->
+              <div>
+                <h3 class="text-lg font-medium text-gray-900">Shipping Method</h3>
+                <div class="mt-3">
+                  <fieldset>
+                    <legend class="sr-only">Shipping options</legend>
+                    <div class="shipping-options space-y-4">
+                      <!-- Default shipping options (will be replaced with real rates) -->
+                      <div class="relative flex items-start py-4">
+                        <div class="min-w-0 flex-1 text-sm">
+                          <label for="shipping-standard" class="font-medium text-gray-700 cursor-pointer">
+                            Standard Shipping
+                            <p class="text-gray-500">Estimated delivery time: 3-5 business days</p>
+                          </label>
+                        </div>
+                        <div class="ml-3 flex items-center">
+                          <input id="shipping-standard" name="shipping_method" type="radio" checked class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500" value="standard">
+                          <span class="ml-3 text-gray-700 font-medium">$5.99</span>
+                        </div>
+                      </div>
+                      <div class="relative flex items-start py-4">
+                        <div class="min-w-0 flex-1 text-sm">
+                          <label for="shipping-express" class="font-medium text-gray-700 cursor-pointer">
+                            Express Shipping
+                            <p class="text-gray-500">Estimated delivery time: 1-2 business days</p>
+                          </label>
+                        </div>
+                        <div class="ml-3 flex items-center">
+                          <input id="shipping-express" name="shipping_method" type="radio" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500" value="express">
+                          <span class="ml-3 text-gray-700 font-medium">$15.99</span>
+                        </div>
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+              </div>
+              
+              <!-- Special Instructions -->
+              <div>
+                <h3 class="text-lg font-medium text-gray-900">Delivery Instructions (Optional)</h3>
+                <div class="mt-3">
+                  <textarea name="delivery_instructions" rows="3" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Add any special delivery instructions here..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Step 2: Billing Information -->
+          <div data-checkout-target="step" class="hidden p-6 sm:p-8">
+            <div class="space-y-8">
+              <div>
+                <h2 class="text-xl font-medium text-gray-900">Billing Information</h2>
+                <p class="mt-1 text-sm text-gray-500">Tell us how you'd like your receipt.</p>
+              </div>
+              
+              <!-- Same as shipping checkbox -->
+              <div class="flex items-center">
+                <input id="same-as-shipping" name="same_as_shipping" type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" data-checkout-target="sameAsShipping" data-action="checkout#toggleBillingForm" checked>
+                <label for="same-as-shipping" class="ml-2 block text-sm text-gray-900">
+                  Billing address is the same as shipping address
+                </label>
+              </div>
+              
+              <!-- Billing Address -->
+              <div data-checkout-target="billingForm" class="opacity-50">
+                <h3 class="text-lg font-medium text-gray-900">Billing Address</h3>
+                <div class="mt-3 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                  <div class="sm:col-span-3">
+                    <label for="billing[first_name]" class="block text-sm font-medium text-gray-700">First name</label>
+                    <div class="mt-1">
+                      <input type="text" name="billing[first_name]" id="billing-first-name" autocomplete="given-name" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required disabled data-label="First name">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="billing[last_name]" class="block text-sm font-medium text-gray-700">Last name</label>
+                    <div class="mt-1">
+                      <input type="text" name="billing[last_name]" id="billing-last-name" autocomplete="family-name" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required disabled data-label="Last name">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-6">
+                    <label for="billing[address1]" class="block text-sm font-medium text-gray-700">Address</label>
+                    <div class="mt-1">
+                      <input type="text" name="billing[address1]" id="billing-address1" autocomplete="street-address" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm address-autocomplete" data-address-type="billing" required disabled data-label="Address">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-6">
+                    <label for="billing[address2]" class="block text-sm font-medium text-gray-700">Apartment, suite, etc.</label>
+                    <div class="mt-1">
+                      <input type="text" name="billing[address2]" id="billing-address2" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" disabled>
+                    </div>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="billing[city]" class="block text-sm font-medium text-gray-700">City</label>
+                    <div class="mt-1">
+                      <input type="text" name="billing[city]" id="billing-city" autocomplete="address-level2" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required disabled data-label="City">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="billing[province]" class="block text-sm font-medium text-gray-700">State / Province</label>
+                    <div class="mt-1">
+                      <input type="text" name="billing[province]" id="billing-province" autocomplete="address-level1" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required disabled data-label="State/Province">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="billing[zip]" class="block text-sm font-medium text-gray-700">ZIP / Postal code</label>
+                    <div class="mt-1">
+                      <input type="text" name="billing[zip]" id="billing-zip" autocomplete="postal-code" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required disabled data-label="ZIP/Postal code">
+                    </div>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="billing[country]" class="block text-sm font-medium text-gray-700">Country</label>
+                    <div class="mt-1">
+                      <select id="billing-country" name="billing[country]" autocomplete="country-name" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required disabled data-label="Country">
+                        <option value="US">United States</option>
+                        <option value="CA">Canada</option>
+                        <option value="GB">United Kingdom</option>
+                        <option value="AU">Australia</option>
+                        <!-- Add more countries as needed -->
+                      </select>
+                    </div>
+                  </div>
+                  <div class="sm:col-span-6">
+                    <label for="billing[company]" class="block text-sm font-medium text-gray-700">Company (optional)</label>
+                    <div class="mt-1">
+                      <input type="text" name="billing[company]" id="billing-company" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" disabled>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Billing Email Receipt -->
+              <div>
+                <h3 class="text-lg font-medium text-gray-900">Email Receipt</h3>
+                <div class="mt-3">
+                  <div class="space-y-4">
+                    <div class="relative flex items-start">
+                      <div class="flex items-center h-5">
+                        <input id="send-receipt" name="send_receipt" type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" checked>
+                      </div>
+                      <div class="ml-3 text-sm">
+                        <label for="send-receipt" class="font-medium text-gray-700">Email me a copy of my receipt</label>
+                      </div>
+                    </div>
+                    <div class="relative flex items-start">
+                      <div class="flex items-center h-5">
+                        <input id="newsletter-signup" name="newsletter_signup" type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                      </div>
+                      <div class="ml-3 text-sm">
+                        <label for="newsletter-signup" class="font-medium text-gray-700">Subscribe to our newsletter</label>
+                        <p class="text-gray-500">Get updates about new products and promotions.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Step 3: Payment -->
+          <div data-checkout-target="step" class="hidden p-6 sm:p-8" data-checkout-target="paymentForm">
+            <div class="space-y-8">
+              <div>
+                <h2 class="text-xl font-medium text-gray-900">Payment Method</h2>
+                <p class="mt-1 text-sm text-gray-500">All transactions are secure and encrypted.</p>
+              </div>
+              
+              <!-- Express Checkout -->
+              <div data-checkout-target="expressCheckout">
+                <h3 class="text-lg font-medium text-gray-900">Express Checkout</h3>
+                <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div class="flex items-center justify-center py-3 px-4 border-2 border-gray-300 rounded-md shadow-sm">
+                    <button type="button" class="w-full h-full flex items-center justify-center">
+                      <span class="sr-only">Pay with PayPal</span>
+                      <svg class="h-8" viewBox="0 0 101 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M13.751 4.989c-1.221.494-2.128 1.83-2.016 3.313.112 1.483 1.121 2.506 2.684 2.877 1.563.371 3.634.079 4.855-.416 1.221-.494 2.127-1.83 2.016-3.313-.112-1.483-1.121-2.506-2.684-2.877-1.564-.371-3.634-.079-4.855.416zM6.017 4.989c-1.221.494-2.128 1.83-2.016 3.313.112 1.483 1.121 2.506 2.684 2.877 1.563.371 3.634.079 4.855-.416 1.221-.494 2.127-1.83 2.016-3.313-.112-1.483-1.121-2.506-2.684-2.877-1.564-.371-3.634-.079-4.855.416z" fill="#003087"/>
+                        <path d="M20.998 4.55l-1.271 8.027c-.047.296-.304.518-.621.518h-1.573a.627.627 0 01-.615-.518l-.41-2.618-1.995 3.383a.83.83 0 01-.703.397h-.527a.627.627 0 01-.615-.518l-.41-2.618-1.996 3.383a.83.83 0 01-.703.397h-.527a.627.627 0 01-.615-.518l-.41-2.618-1.996 3.383a.83.83 0 01-.702.397H5.83a.627.627 0 01-.615-.518L3.943 4.55a.627.627 0 01.615-.738h1.621c.292 0 .547.191.615.472l1.197 5.045 3.058-5.168a.83.83 0 01.703-.349h.527c.292 0 .547.191.615.472l1.197 5.045 3.058-5.168a.83.83 0 01.703-.349h.527c.292 0 .547.191.615.472l1.197 5.045 3.058-5.168a.83.83 0 01.703-.349h.527a.627.627 0 01.615.738zM35.724 4.272h-1.621a.627.627 0 00-.615.518l-3.466 8.74a.627.627 0 00.615.738h1.621a.627.627 0 00.615-.518l3.466-8.74a.627.627 0 00-.615-.738zM45.082 7.12l-.909 2.295h2.027l-.797-2.295a.515.515 0 00-.321-.296z" fill="#0070E0"/>
+                        <path d="M74.885 8.85c0 2.587-2.112 4.675-4.716 4.675l-8.559.003a.627.627 0 01-.614-.518l-2.37-14.962a.627.627 0 01.614-.738h4.232c2.604 0 4.716 2.088 4.716 4.675 0 1.166-.432 2.224-1.137 3.049 2.414.15 4.374 2.13 4.374 4.614l3.46-.798zM45.082 7.12l-.909 2.295h2.027l-.797-2.295a.515.515 0 00-.321-.296z" fill="#003087"/>
+                        <path d="M67.856 2.803a2.36 2.36 0 00-2.366 2.362 2.36 2.36 0 002.366 2.363 2.36 2.36 0 002.365-2.363 2.36 2.36 0 00-2.365-2.362zM63.484 4.55a.627.627 0 00-.615-.738h-1.62a.627.627 0 00-.616.738l1.271 8.027c.046.296.304.518.62.518h1.572c.316 0 .574-.222.62-.518L65.987 8c-.421.162-1.022.291-1.605.291-2.044 0-3.703-1.636-3.703-3.65 0-.034.703-.087.704-.09h2.1zM56.733 4.55a.627.627 0 00-.615-.738h-1.62a.627.627 0 00-.615.738l1.27 8.027c.047.296.304.518.621.518h1.572a.627.627 0 00.615-.518L59.133 8c-.402.162-.95.291-1.513.291-2.043 0-3.702-1.636-3.702-3.65 0-.034.005-.087.006-.09h2.809zM53.322 6.683h-1.62a.627.627 0 00-.616.738l.712 4.493c.046.296.304.518.62.518h1.572a.627.627 0 00.616-.518l.2-1.265c-.384.148-.939.212-1.47.212-.972 0-1.85-.343-2.517-.891a4.04 4.04 0 001.503-3.287zM46.49 8.826l-.682 1.967h-.962a.627.627 0 00-.615.738l.255 1.613a.627.627 0 00.615.518h1.317c.316 0 .574-.222.62-.518l.682-1.967h.961c.316 0 .574-.222.62-.518l.257-1.613a.627.627 0 00-.615-.738H47.1l.909-2.295h1.416c.316 0 .574-.222.62-.518l.256-1.613a.627.627 0 00-.615-.738H45.12a.627.627 0 00-.615.518l-1.27 8.027a.627.627 0 00.614.738h1.621a.627.627 0 00.615-.518l.259-1.635z" fill="#0070E0"/>
+                        <path d="M95.986 17.03h-4.716c-2.604 0-4.716-2.089-4.716-4.675 0-2.587 2.112-4.676 4.716-4.676h4.716c2.604 0 4.716 2.089 4.716 4.676 0 2.586-2.112 4.675-4.716 4.675z" fill="#003087"/>
+                        <path d="M86.552 17.03H71.61a.627.627 0 01-.615-.738l3.466-8.74a.627.627 0 01.615-.518h14.942a.627.627 0 01.615.738l-3.466 8.74a.627.627 0 01-.615.518z" fill="#0070E0"/>
+                        <path d="M95.986 7.679h-4.716c-2.604 0-4.716 2.089-4.716 4.676 0 2.586 2.112 4.675 4.716 4.675h4.716c2.604 0 4.716-2.089 4.716-4.675 0-2.587-2.112-4.676-4.716-4.676z" fill="#003087"/>
+                        <path d="M86.552 26.381H71.61a.627.627 0 01-.615-.738l3.466-8.74a.627.627 0 01.615-.518h14.942a.627.627 0 01.615.738l-3.466 8.74a.627.627 0 01-.615.518z" fill="#0070E0"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-center py-3 px-4 border-2 border-gray-300 rounded-md shadow-sm">
+                    <button type="button" class="w-full h-full flex items-center justify-center">
+                      <span class="sr-only">Pay with Apple Pay</span>
+                      <svg class="h-8" viewBox="0 0 43 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7.272 3.242c.763 0 1.596.43 2.174 1.196-.19.163-1.196.69-1.196 2.078 0 1.652 1.456 2.222 1.465 2.222-.17.503-.43 1.005-.765 1.455-.478.669-.955 1.339-1.702 1.339-.765 0-.956-.43-1.82-.43-.837 0-1.1.454-1.814.454-.74 0-1.291-.694-1.792-1.386-.956-1.387-1.694-3.465-1.694-5.448 0-3.2 2.079-4.895 4.11-4.895.765 0 1.626.478 2.127.478.43 0 1.243-.478 2.127-.478.836 0 1.626.407 2.127.956-.526.43-1.147 1.053-1.147 2.127 0 1.05.693 1.626 1.243 2.056.19.144.31.24.478.407-.574 1.196-1.482 1.196-1.82 1.196-.74 0-1.05-.382-1.722-.382-.634 0-.933.382-1.733.382-.813 0-1.387-.478-1.722-1.053.43-.192 1.29-.765 1.29-2.127 0-1.291-.932-1.962-1.196-2.175.407-.526 1.242-1.17 2.46-1.17.623 0 1.1.25 1.722.38.61.133.934.38 1.627.38l-.2.001zM15.573 15.19h1.434l.81-2.532h2.783l.812 2.532h1.482l-2.774-8.621h-1.723l-2.824 8.62zm3.62-7.258h.048l1.052 3.417h-2.126l1.027-3.417zM24.039 11.894c0 .621.049 1.146.145 1.578.097.431.264.79.501 1.075.237.287.55.502.938.646.388.143.877.215 1.469.215.59 0 1.08-.072 1.47-.215.388-.144.702-.359.938-.646.237-.286.403-.644.502-1.075.096-.432.144-.957.144-1.578V6.569h-1.387v5.324c0 .693-.108 1.202-.323 1.53-.215.33-.574.494-1.076.494-.503 0-.861-.165-1.077-.493-.215-.33-.323-.838-.323-1.53V6.568h-1.387v5.324h-.144l.121.001zM33.8 15.19h1.386V7.835h1.722V6.569h-4.826v1.266H33.8V15.19zM41.278 9.673c-.12-.383-.323-.693-.61-.934-.286-.24-.69-.359-1.194-.359-.742 0-1.292.19-1.65.574-.358.383-.537.933-.537 1.65 0 .622.143 1.1.43 1.435.286.335.714.503 1.29.503.454 0 .813-.12 1.076-.36.263-.238.454-.55.574-.933h1.434c-.12.694-.43 1.267-.934 1.723-.502.454-1.17.69-2.003.69a3.306 3.306 0 01-1.316-.263 2.639 2.639 0 01-.981-.717 3.323 3.323 0 01-.622-1.123 5.044 5.044 0 01-.215-1.516c0-.526.072-1.028.216-1.507.143-.478.358-.885.645-1.22.287-.334.645-.597 1.077-.79.43-.19.933-.285 1.507-.285.454 0 .885.072 1.267.215.38.144.716.335 1 .575.287.237.502.526.67.861.167.334.263.694.287 1.076h-1.387c-.072 0-.12-.12-.047-.382z" fill="#000"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- OR Divider -->
+              <div class="relative">
+                <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                  <div class="w-full border-t border-gray-300"></div>
+                </div>
+                <div class="relative flex justify-center">
+                  <span class="px-4 bg-white text-sm text-gray-500">Or pay with card</span>
+                </div>
+              </div>
+              
+              <!-- Payment Options -->
+              <div>
+                <fieldset>
+                  <legend class="sr-only">Payment Method</legend>
+                  <div class="space-y-4">
+                    <!-- Credit Card -->
+                    <div class="relative flex items-start">
+                      <div class="flex items-center h-5">
+                        <input id="payment-credit-card" name="payment_method" type="radio" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500" value="credit_card" checked data-action="change->checkout#togglePaymentForms">
+                      </div>
+                      <div class="ml-3 text-sm">
+                        <label for="payment-credit-card" class="font-medium text-gray-700">Credit Card</label>
+                        <div class="mt-1 flex items-center">
+                          <img src="https://cdn.jsdelivr.net/gh/outofink/payment-webfont@0.2.1/dist/svg/visa.svg" alt="Visa" class="h-8 w-12 object-contain">
+                          <img src="https://cdn.jsdelivr.net/gh/outofink/payment-webfont@0.2.1/dist/svg/mastercard.svg" alt="Mastercard" class="h-8 w-12 object-contain ml-2">
+                          <img src="https://cdn.jsdelivr.net/gh/outofink/payment-webfont@0.2.1/dist/svg/amex.svg" alt="American Express" class="h-8 w-12 object-contain ml-2">
+                          <img src="https://cdn.jsdelivr.net/gh/outofink/payment-webfont@0.2.1/dist/svg/discover.svg" alt="Discover" class="h-8 w-12 object-contain ml-2">
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <!-- PayPal -->
+                    <div class="relative flex items-start">
+                      <div class="flex items-center h-5">
+                        <input id="payment-paypal" name="payment_method" type="radio" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500" value="paypal" data-action="change->checkout#togglePaymentForms">
+                      </div>
+                      <div class="ml-3 text-sm">
+                        <label for="payment-paypal" class="font-medium text-gray-700">PayPal</label>
+                      </div>
+                    </div>
+                    
+                    <!-- Bank Transfer -->
+                    <div class="relative flex items-start">
+                      <div class="flex items-center h-5">
+                        <input id="payment-bank-transfer" name="payment_method" type="radio" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500" value="bank_transfer" data-action="change->checkout#togglePaymentForms">
+                      </div>
+                      <div class="ml-3 text-sm">
+                        <label for="payment-bank-transfer" class="font-medium text-gray-700">Bank Transfer</label>
+                        <p class="text-gray-500">Make a direct transfer to our bank account</p>
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+              </div>
+              
+              <!-- Credit Card Form -->
+              <div class="payment-method-form" data-method="credit_card">
+                <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                  <!-- Card name -->
+                  <div class="sm:col-span-6">
+                    <label for="billing-name" class="block text-sm font-medium text-gray-700">Name on card</label>
+                    <div class="mt-1">
+                      <input type="text" name="billing_name" id="billing-name" autocomplete="cc-name" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required data-label="Name on card">
+                    </div>
+                  </div>
+                  
+                  <!-- Card details with Stripe Elements -->
+                  <div class="sm:col-span-6">
+                    <label for="card-element" class="block text-sm font-medium text-gray-700">Card details</label>
+                    <div class="mt-1">
+                      <div id="card-element" class="p-3 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        <!-- Stripe Elements will be mounted here -->
+                      </div>
+                      <div id="card-errors" role="alert" class="mt-2 text-sm text-red-600 hidden"></div>
+                    </div>
+                  </div>
+                  
+                  <!-- Fallback for when Stripe is not available -->
+                  <div id="fallback-card-form" class="sm:col-span-6 hidden">
+                    <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                      <div class="sm:col-span-6">
+                        <label for="card_number" class="block text-sm font-medium text-gray-700">Card number</label>
+                        <div class="mt-1">
+                          <input type="text" name="card_number" id="card_number" autocomplete="cc-number" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required data-label="Card number">
+                        </div>
+                      </div>
+                      <div class="sm:col-span-3">
+                        <label for="exp_date" class="block text-sm font-medium text-gray-700">Expiration date</label>
+                        <div class="mt-1 grid grid-cols-2 gap-2">
+                          <select name="exp_month" id="exp_month" autocomplete="cc-exp-month" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required>
+                            <option value="">Month</option>
+                            <% (1..12).each do |month| %>
+                              <option value="<%= month %>"><%= '%02d' % month %></option>
+                            <% end %>
+                          </select>
+                          <select name="exp_year" id="exp_year" autocomplete="cc-exp-year" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required>
+                            <option value="">Year</option>
+                            <% (Date.today.year..Date.today.year+10).each do |year| %>
+                              <option value="<%= year %>"><%= year %></option>
+                            <% end %>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="sm:col-span-3">
+                        <label for="cvv" class="block text-sm font-medium text-gray-700">CVV</label>
+                        <div class="mt-1">
+                          <input type="text" name="cvv" id="cvv" autocomplete="cc-csc" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required data-label="CVV">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- PayPal Form -->
+              <div class="payment-method-form hidden" data-method="paypal">
+                <div class="mt-6">
+                  <p class="text-sm text-gray-500 mb-4">Click the PayPal button below to complete your purchase.</p>
+                  <div id="paypal-button-container" class="h-12"></div>
+                  <input type="hidden" id="paypal-payment-details" name="paypal_payment_details" value="">
+                </div>
+              </div>
+              
+              <!-- Bank Transfer Form -->
+              <div class="payment-method-form hidden" data-method="bank_transfer">
+                <div class="mt-6">
+                  <p class="text-sm text-gray-500 mb-4">Please use the following bank account details to make your payment:</p>
+                  <div class="bg-gray-50 p-4 rounded-md border border-gray-200">
+                    <dl class="space-y-2 text-sm">
+                      <div class="flex justify-between">
+                        <dt class="font-medium text-gray-700">Account Name:</dt>
+                        <dd class="text-gray-700">E-Sika Inc.</dd>
+                      </div>
+                      <div class="flex justify-between">
+                        <dt class="font-medium text-gray-700">Bank:</dt>
+                        <dd class="text-gray-700">National Bank</dd>
+                      </div>
+                      <div class="flex justify-between">
+                        <dt class="font-medium text-gray-700">Account Number:</dt>
+                        <dd class="text-gray-700">1234567890</dd>
+                      </div>
+                      <div class="flex justify-between">
+                        <dt class="font-medium text-gray-700">Routing Number:</dt>
+                        <dd class="text-gray-700">012345678</dd>
+                      </div>
+                      <div class="flex justify-between">
+                        <dt class="font-medium text-gray-700">Reference:</dt>
+                        <dd class="text-gray-700">Your Order #<span id="order-reference"><%= SecureRandom.hex(4).upcase %></span></dd>
+                      </div>
+                    </dl>
+                  </div>
+                  <p class="mt-4 text-sm text-gray-500">Your order will be processed once we have received your payment.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+        
+        <!-- Order Summary -->
+        <div class="hidden md:block mt-6 mb-6 mx-6 sm:mx-8 border-t border-gray-200 pt-6">
+          <div data-checkout-target="summary">
+            <h2 class="text-lg font-medium text-gray-900">Order Summary</h2>
+            <div class="mt-4 bg-gray-50 rounded-lg py-6 px-6">
+              <!-- Line items -->
+              <div class="flow-root">
+                <div class="items-list -my-4 divide-y divide-gray-200">
+                  <% @cart.line_items.each do |item| %>
+                    <div class="flex py-4">
+                      <div class="flex-shrink-0 w-16 h-16 border border-gray-200 rounded overflow-hidden">
+                        <% if item.product.images.attached? %>
+                          <%= image_tag item.product.images.first.variant(resize_to_fill: [64, 64]), class: "w-full h-full object-center object-cover" %>
+                        <% else %>
+                          <div class="w-full h-full bg-gray-200 flex items-center justify-center">
+                            <svg class="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                          </div>
+                        <% end %>
+                      </div>
+                      <div class="ml-4 flex-1 flex flex-col">
+                        <div>
+                          <div class="flex justify-between text-base font-medium text-gray-900">
+                            <h3><%= item.name %></h3>
+                            <p class="ml-4"><%= number_to_currency(item.total) %></p>
+                          </div>
+                          <% if item.variant.present? && item.variant.name != item.name %>
+                            <p class="mt-1 text-sm text-gray-500"><%= item.variant.name %></p>
+                          <% end %>
+                        </div>
+                        <div class="flex-1 flex items-end justify-between text-sm">
+                          <p class="text-gray-500">Qty <%= item.quantity %></p>
+                        </div>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+              
+              <!-- Coupon code -->
+              <div class="mt-6">
+                <form class="coupon-form flex">
+                  <input type="text" name="coupon_code" placeholder="Coupon code" class="block w-full border-gray-300 rounded-l-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                  <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent rounded-r-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Apply
+                  </button>
+                </form>
+              </div>
+              
+              <!-- Totals -->
+              <div class="border-t border-gray-200 pt-4 mt-4">
+                <div class="flex justify-between text-sm text-gray-600">
+                  <p>Subtotal</p>
+                  <p data-checkout-target="subtotalAmount"><%= number_to_currency(@cart.subtotal) %></p>
+                </div>
+                <div class="flex justify-between text-sm text-gray-600 mt-2">
+                  <p>Shipping</p>
+                  <p data-checkout-target="shippingAmount">$5.99</p>
+                </div>
+                <div class="flex justify-between text-sm text-gray-600 mt-2">
+                  <p>Tax</p>
+                  <p data-checkout-target="taxAmount"><%= number_to_currency(@cart.tax) %></p>
+                </div>
+                <div class="flex justify-between text-sm text-gray-600 mt-2 <%= @cart.discount > 0 ? '' : 'hidden' %>">
+                  <p>Discount</p>
+                  <p data-checkout-target="discountAmount">-<%= number_to_currency(@cart.discount) %></p>
+                </div>
+                <div class="flex justify-between font-medium text-gray-900 mt-4">
+                  <p>Total</p>
+                  <p data-checkout-target="totalAmount"><%= number_to_currency(@cart.total) %></p>
+                </div>
+              </div>
+              
+              <!-- Selected Methods -->
+              <div class="border-t border-gray-200 pt-4 mt-4 space-y-2 text-sm">
+                <div class="flex justify-between">
+                  <dt class="font-medium text-gray-700">Shipping Method:</dt>
+                  <dd class="text-gray-700" data-checkout-target="shippingMethod">Standard Shipping</dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="font-medium text-gray-700">Payment Method:</dt>
+                  <dd class="text-gray-700" data-checkout-target="paymentMethod">Credit Card</dd>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Checkout Navigation -->
+        <div class="px-4 py-5 bg-gray-50 sm:px-6 sm:flex sm:flex-row-reverse border-t border-gray-200">
+          <button type="button" data-checkout-target="nextButton" data-action="checkout#nextStep" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
+            Continue
+          </button>
+          <button type="button" data-checkout-target="prevButton" data-action="checkout#prevStep" class="hidden mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+            Back
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts for payment processing -->
+<% content_for :head_scripts do %>
+  <!-- Stripe.js -->
+  <script src="https://js.stripe.com/v3/"></script>
+  
+  <!-- PayPal SDK -->
+  <script src="https://www.paypal.com/sdk/js?client-id=<%= Rails.application.credentials.dig(:paypal, :client_id) %>&currency=USD"></script>
+  
+  <!-- Google Places API for address autocomplete -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=<%= Rails.application.credentials.dig(:google, :maps_api_key) %>&libraries=places" async defer></script>
+<% end %>

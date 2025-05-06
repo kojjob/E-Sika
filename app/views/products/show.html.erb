@@ -1,0 +1,67 @@
+<%= content_for :page_title, @product.name  %>
+<%= content_for :page_description, @product.description %>
+<%= render 'schema_org', product: @product %>
+
+<%# Add CSS for animations %>
+<% content_for :head do %>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+
+    .animation-delay-100 {
+      animation-delay: 0.1s;
+    }
+
+    .animation-delay-200 {
+      animation-delay: 0.2s;
+    }
+
+    .animation-delay-300 {
+      animation-delay: 0.3s;
+    }
+
+    .animation-delay-400 {
+      animation-delay: 0.4s;
+    }
+
+    .animation-delay-500 {
+      animation-delay: 0.5s;
+    }
+  </style>
+<% end %>
+
+<div class="bg-white">
+  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <div class="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
+      <!-- Product Image Gallery -->
+      <%= render 'storefront/products/image_gallery', product: @product %>
+
+      <!-- Product Information -->
+      <div class="mt-10 px-4 sm:mt-16 sm:px-0 lg:mt-0">
+        <%= render 'storefront/products/product_info', product: @product %>
+
+        <!-- Product Variants -->
+        <%= render 'storefront/products/product_variants', product: @product %>
+
+        <!-- Add to Cart Section -->
+        <%= render 'storefront/products/add_to_cart', product: @product %>
+
+        <!-- Product Details Tabs -->
+        <%= render 'storefront/products/product_details_tabs', product: @product %>
+      </div>
+    </div>
+
+    <!-- Related Products -->
+    <%= render 'storefront/products/related_products', related_products: @related_products %>
+  </div>
+</div>
+
+<% content_for :javascript do %>
+  <%= javascript_include_tag "product_page" %>
+<% end %>

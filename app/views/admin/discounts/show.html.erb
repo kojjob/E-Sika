@@ -1,0 +1,110 @@
+<div class="md:flex md:items-center md:justify-between pb-6">
+  <div class="min-w-0 flex-1">
+    <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">Discount: <%= @discount.code %></h2>
+  </div>
+  <div class="mt-4 flex md:ml-4 md:mt-0">
+    <%= link_to 'Edit Discount', edit_admin_discount_path(@discount), class: "ml-3 inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+    <%= link_to 'Back to Discounts', admin_discounts_path, class: "ml-3 inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+  </div>
+</div>
+
+<div class="overflow-hidden bg-white shadow sm:rounded-lg">
+  <div class="px-4 py-5 sm:px-6">
+    <h3 class="text-lg font-medium leading-6 text-gray-900">Discount Details</h3>
+    <p class="mt-1 max-w-2xl text-sm text-gray-500">Details and information about this discount code.</p>
+  </div>
+  <div class="border-t border-gray-200">
+    <dl>
+      <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Code</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= @discount.code %></dd>
+      </div>
+      <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Type</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= @discount.discount_type.titleize %></dd>
+      </div>
+      <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Value</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+          <% if @discount.percentage? %>
+            <%= number_to_percentage(@discount.value, precision: 0) %>
+          <% elsif @discount.fixed_amount? %>
+            <%= number_to_currency(@discount.value) %>
+          <% else %>
+            Free Shipping
+          <% end %>
+        </dd>
+      </div>
+      <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Minimum Order Amount</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+          <%= @discount.minimum_order_amount.present? ? number_to_currency(@discount.minimum_order_amount) : 'No minimum' %>
+        </dd>
+      </div>
+      <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Usage</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+          <% if @discount.usage_limit.present? %>
+            <%= @discount.usage_count %> / <%= @discount.usage_limit %> uses
+          <% else %>
+            <%= @discount.usage_count %> uses (unlimited)
+          <% end %>
+        </dd>
+      </div>
+      <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Availability Period</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+          <% if @discount.starts_at.present? && @discount.ends_at.present? %>
+            From <%= @discount.starts_at.strftime('%B %d, %Y at %I:%M %p') %> to <%= @discount.ends_at.strftime('%B %d, %Y at %I:%M %p') %>
+          <% elsif @discount.starts_at.present? %>
+            Available from <%= @discount.starts_at.strftime('%B %d, %Y at %I:%M %p') %> (no end date)
+          <% elsif @discount.ends_at.present? %>
+            Available until <%= @discount.ends_at.strftime('%B %d, %Y at %I:%M %p') %>
+          <% else %>
+            Always available (no date restrictions)
+          <% end %>
+        </dd>
+      </div>
+      <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Status</dt>
+        <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
+          <% if @discount.available? %>
+            <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium bg-green-50 text-green-700 ring-1 ring-inset ring-green-600/20">
+              Active
+            </span>
+          <% else %>
+            <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium bg-gray-50 text-gray-600 ring-1 ring-inset ring-gray-500/10">
+              Inactive
+            </span>
+            <% if !@discount.active? %>
+              <span class="ml-2 text-gray-500">(Manually deactivated)</span>
+            <% elsif @discount.starts_at.present? && @discount.starts_at > Time.current %>
+              <span class="ml-2 text-gray-500">(Not started yet)</span>
+            <% elsif @discount.ends_at.present? && @discount.ends_at < Time.current %>
+              <span class="ml-2 text-gray-500">(Expired)</span>
+            <% elsif @discount.usage_limit.present? && @discount.usage_count >= @discount.usage_limit %>
+              <span class="ml-2 text-gray-500">(Usage limit reached)</span>
+            <% end %>
+          <% end %>
+        </dd>
+      </div>
+      <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Created</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+          <%= @discount.created_at.strftime('%B %d, %Y at %I:%M %p') %>
+        </dd>
+      </div>
+      <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Last Updated</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+          <%= @discount.updated_at.strftime('%B %d, %Y at %I:%M %p') %>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</div>
+
+<div class="mt-6 flex items-center justify-end gap-x-6">
+  <%= link_to "Edit", edit_admin_discount_path(@discount), class: "rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+  <%= link_to "Delete", admin_discount_path(@discount), data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to delete this discount?" }, class: "rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600" %>
+</div>

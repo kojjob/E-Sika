@@ -1,0 +1,271 @@
+<div class="bg-white">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-4xl">
+      <h1 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Shopping Cart</h1>
+
+      <% if @cart.nil? || @cart.empty? %>
+        <!-- Empty cart state -->
+        <div class="mt-10 text-center py-16 border border-gray-200 rounded-md">
+          <svg class="mx-auto h-16 w-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <h2 class="mt-4 text-xl font-medium text-gray-900">Your cart is empty</h2>
+          <p class="mt-2 text-base text-gray-500">Looks like you haven't added any items to your cart yet.</p>
+          <%= link_to "Continue Shopping", root_path, class: "mt-6 inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" %>
+        </div>
+      <% else %>
+        <div class="mt-10">
+          <div class="lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-12">
+            <!-- Cart Items -->
+            <div class="lg:col-span-7">
+              <div class="border-t border-gray-200">
+                <ul role="list" class="divide-y divide-gray-200">
+                  <% @cart.line_items.each do |line_item| %>
+                    <li class="flex py-6" id="<%= dom_id(line_item) %>">
+                      <!-- Product image -->
+                      <div class="flex-shrink-0 rounded-md border border-gray-200 overflow-hidden h-24 w-24">
+                        <% if line_item.product.respond_to?(:images) && line_item.product.images.attached? %>
+                          <%= image_tag line_item.product.images.first.variant(resize_to_fill: [96, 96]), class: "h-full w-full object-cover object-center" %>
+                        <% else %>
+                          <div class="h-full w-full bg-gray-200 flex items-center justify-center">
+                            <svg class="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                          </div>
+                        <% end %>
+                      </div>
+
+                      <!-- Product details -->
+                      <div class="ml-4 flex flex-1 flex-col">
+                        <div>
+                          <div class="flex justify-between text-base font-medium text-gray-900">
+                            <h3>
+                              <%= link_to line_item.product.name, product_path(line_item.product) %>
+                            </h3>
+                            <p class="ml-4 line-item-total"><%= number_to_currency(line_item.total) %></p>
+                          </div>
+                          <% if line_item.variant && line_item.variant.name != line_item.product.name %>
+                            <p class="mt-1 text-sm text-gray-500"><%= line_item.variant.name %></p>
+                          <% end %>
+                          <p class="mt-1 text-sm text-gray-500"><%= number_to_currency(line_item.price) %></p>
+                        </div>
+                        <div class="flex flex-1 items-end justify-between text-sm">
+                          <!-- Quantity selector -->
+                          <div class="flex items-center">
+                            <label for="quantity-<%= line_item.id %>" class="mr-2 text-gray-500">Qty</label>
+                            <div class="custom-number-input h-8 w-28">
+                              <div class="flex flex-row h-8 w-full rounded-lg relative bg-transparent">
+                                <!-- Decrease button -->
+                                <button data-action="decrease" type="button" data-action="click->cart#decreaseQuantity" data-item-id="<%= line_item.id %>" class="bg-gray-100 text-gray-600 hover:text-gray-700 hover:bg-gray-200 h-full w-8 rounded-l cursor-pointer outline-none">
+                                  <span class="m-auto text-base font-medium">−</span>
+                                </button>
+
+                                <!-- Quantity input -->
+                                <%= form_with url: cart_update_item_path(line_item), method: :patch, class: "line-item-form", data: { controller: "cart-item" } do |f| %>
+                                  <%= f.number_field :quantity, id: "quantity-#{line_item.id}", value: line_item.quantity, min: 1, max: 99,
+                                    class: "quantity-input outline-none focus:outline-none text-center w-full bg-white font-semibold text-gray-700 hover:text-black focus:text-black h-full flex items-center text-sm",
+                                    data: { action: "change->cart-item#updateQuantity", "cart-item-target": "quantity" } %>
+                                <% end %>
+
+                                <!-- Increase button -->
+                                <button data-action="increase" type="button" data-action="click->cart#increaseQuantity" data-item-id="<%= line_item.id %>" class="bg-gray-100 text-gray-600 hover:text-gray-700 hover:bg-gray-200 h-full w-8 rounded-r cursor-pointer">
+                                  <span class="m-auto text-base font-medium">+</span>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          <!-- Remove button -->
+                          <div class="flex">
+                            <%= button_to "Remove", cart_remove_item_path(line_item), method: :delete, class: "font-medium text-blue-600 hover:text-blue-500", data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to remove this item?" } %>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  <% end %>
+                </ul>
+              </div>
+
+              <!-- Cart actions -->
+              <div class="mt-6 flex justify-between">
+                <div>
+                  <%= link_to root_path, class: "text-sm font-medium text-blue-600 hover:text-blue-500 flex items-center" do %>
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Continue Shopping
+                  <% end %>
+                </div>
+                <div>
+                  <%= button_to cart_path, method: :delete, class: "text-sm font-medium text-gray-500 hover:text-gray-700", data: { turbo_confirm: "Are you sure you want to clear your cart?" } do %>
+                    Clear Cart
+                  <% end %>
+                </div>
+              </div>
+            </div>
+
+            <!-- Order summary -->
+            <div class="mt-10 lg:col-span-5 lg:mt-0">
+              <div class="rounded-lg bg-gray-50 px-6 py-6 sm:p-6 lg:p-8">
+                <h2 class="text-lg font-medium text-gray-900">Order summary</h2>
+
+                <!-- Order summary details -->
+                <div class="mt-6 space-y-4">
+                  <div class="flex items-center justify-between">
+                    <div class="text-base font-medium text-gray-900">Subtotal</div>
+                    <div class="font-medium text-gray-900" id="cart-subtotal"><%= number_to_currency(@cart.subtotal) %></div>
+                  </div>
+
+                  <% if @cart.discount.present? %>
+                    <div class="flex items-center justify-between text-base font-medium text-green-600">
+                      <div>Discount (<%= @cart.discount.code %>)</div>
+                      <div>-<%= number_to_currency(@cart.discount_amount) %></div>
+                    </div>
+                  <% end %>
+
+                  <div class="flex items-center justify-between">
+                    <div class="text-base font-medium text-gray-900">Estimated Tax</div>
+                    <div class="font-medium text-gray-900" id="cart-tax"><%= number_to_currency(@cart.tax) %></div>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <div class="text-base font-medium text-gray-900">Shipping</div>
+                    <div class="font-medium text-gray-900" id="cart-shipping">
+                      <% if @cart.qualifies_for_free_shipping? || @cart.discount&.discount_type == 'free_shipping' %>
+                        <span class="text-green-600">Free</span>
+                      <% else %>
+                        <span><%= number_to_currency(@cart.shipping_cost) %></span>
+                      <% end %>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between border-t border-gray-200 pt-4">
+                    <div class="text-lg font-medium text-gray-900">Order total</div>
+                    <div class="text-xl font-medium text-gray-900" id="cart-total"><%= number_to_currency(@cart.total) %></div>
+                  </div>
+                </div>
+
+                <!-- Coupon code field -->
+                <%= form_with url: cart_path, method: :patch, class: "mt-6" do |f| %>
+                  <div class="flex space-x-2">
+                    <%= f.text_field :coupon_code, placeholder: "Coupon code", class: "block w-full max-w-lg rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+                    <%= f.submit "Apply", class: "inline-flex items-center rounded-md border border-transparent bg-gray-800 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2" %>
+                  </div>
+                <% end %>
+
+                <!-- Checkout button -->
+                <div class="mt-6">
+                  <%= link_to checkout_path, class: "w-full flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-6 py-3 text-base font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" do %>
+                    Checkout
+                    <span class="ml-2">
+                      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                      </svg>
+                    </span>
+                  <% end %>
+                </div>
+
+                <!-- Secure checkout message -->
+                <div class="mt-4 flex items-center justify-center">
+                  <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                  <span class="ml-2 text-sm text-gray-500">Secure checkout</span>
+                </div>
+              </div>
+
+              <!-- Shipping policy -->
+              <div class="mt-6 text-center">
+                <p class="text-sm text-gray-500">
+                  <span class="inline-block mr-1">Free shipping on orders over <%= number_to_currency(75) %></span>
+                  <span>•</span>
+                  <span class="inline-block ml-1">30-day returns</span>
+                </p>
+              </div>
+
+              <!-- Payment methods -->
+              <div class="mt-6 flex justify-center space-x-6">
+                <img src="https://cdn.jsdelivr.net/gh/outofink/payment-webfont@0.2.1/dist/svg/visa.svg" alt="Visa" class="h-8">
+                <img src="https://cdn.jsdelivr.net/gh/outofink/payment-webfont@0.2.1/dist/svg/mastercard.svg" alt="Mastercard" class="h-8">
+                <img src="https://cdn.jsdelivr.net/gh/outofink/payment-webfont@0.2.1/dist/svg/amex.svg" alt="American Express" class="h-8">
+                <img src="https://cdn.jsdelivr.net/gh/outofink/payment-webfont@0.2.1/dist/svg/paypal.svg" alt="PayPal" class="h-8">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recommended products -->
+        <% if @recommended_products.any? %>
+          <div class="mt-16">
+            <h2 class="text-xl font-medium text-gray-900">You might also like</h2>
+            <div class="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+              <% @recommended_products.each do |product| %>
+                <div class="group relative">
+                  <!-- Product image -->
+                  <div class="aspect-h-1 aspect-w-1 w-full overflow-hidden rounded-md bg-gray-200 lg:aspect-none group-hover:opacity-75 lg:h-64">
+                    <% if product.respond_to?(:images) && product.images.attached? %>
+                      <%= image_tag product.images.first.variant(resize_to_fill: [500, 500]), class: "h-full w-full object-cover object-center lg:h-full lg:w-full" %>
+                    <% else %>
+                      <div class="h-full w-full bg-gray-200 flex items-center justify-center">
+                        <svg class="h-16 w-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                      </div>
+                    <% end %>
+                  </div>
+
+                  <!-- Product info -->
+                  <div class="mt-4 flex justify-between">
+                    <div>
+                      <h3 class="text-sm text-gray-700">
+                        <%= link_to product.name, product_path(product) %>
+                      </h3>
+                      <p class="mt-1 text-sm text-gray-500"><%= product.product_type.capitalize %></p>
+                    </div>
+                    <p class="text-sm font-medium text-gray-900"><%= number_to_currency(product.price) %></p>
+                  </div>
+
+                  <!-- Quick add button -->
+                  <div class="mt-2">
+                    <%= button_to cart_add_path(product_id: product.id), method: :post, class: "w-full flex items-center justify-center rounded-md border border-transparent bg-gray-100 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" do %>
+                      Quick Add
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<% content_for :javascript do %>
+  <script>
+    document.addEventListener('turbo:load', function() {
+      // Quantity buttons functionality
+      document.querySelectorAll('[data-action="increase"]').forEach(button => {
+        button.addEventListener('click', function() {
+          const itemId = this.dataset.itemId;
+          const input = document.getElementById(`quantity-${itemId}`);
+          if (input) {
+            input.value = Math.min(99, parseInt(input.value) + 1);
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-action="decrease"]').forEach(button => {
+        button.addEventListener('click', function() {
+          const itemId = this.dataset.itemId;
+          const input = document.getElementById(`quantity-${itemId}`);
+          if (input) {
+            input.value = Math.max(1, parseInt(input.value) - 1);
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+      });
+    });
+  </script>
+<% end %>

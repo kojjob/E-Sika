@@ -1,0 +1,32 @@
+# test/fixtures/products.yml
+
+one:
+  account: one
+  name: Product One
+  description: This is product one
+  slug: product-one
+  price: 9.99
+  compare_at_price: 19.99
+  sku: PROD-001
+  status: active
+  product_type: physical
+
+two:
+  account: one
+  name: Product Two
+  description: This is product two
+  slug: product-two
+  price: 19.99
+  sku: PROD-002
+  status: active
+  product_type: digital
+
+three:
+  account: two
+  name: Product Three
+  description: This is product three
+  slug: product-three
+  price: 29.99
+  sku: PROD-003
+  status: active
+  product_type: physical

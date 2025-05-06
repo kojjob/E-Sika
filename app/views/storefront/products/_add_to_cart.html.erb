@@ -1,0 +1,127 @@
+<%# Add to Cart Partial %>
+<%# @param product [Product] the product to add to cart %>
+
+<div class="mt-8 animate-fade-in animation-delay-300">
+  <%= form_with url: cart_add_path, method: :post, class: "space-y-4", id: "add-to-cart-form" do |f| %>
+    <%= f.hidden_field :product_id, value: product.id %>
+    <%= f.hidden_field :variant_id, value: product.default_variant&.id %>
+    
+    <!-- Quantity Selector with Modern Design -->
+    <div class="flex items-center">
+      <label for="quantity" class="mr-4 text-sm font-medium text-gray-700">Quantity</label>
+      <div class="custom-number-input relative flex h-10 w-32 flex-row rounded-lg border border-gray-300 bg-transparent">
+        <button type="button" data-action="decrement" class="flex h-full w-20 cursor-pointer items-center justify-center rounded-l-lg bg-gray-50 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
+          </svg>
+        </button>
+        <%= f.number_field :quantity, value: 1, min: 1, max: 99, 
+            class: "w-full border-transparent bg-transparent text-center text-base font-medium text-gray-700 focus:border-blue-500 focus:outline-none focus:ring-blue-500",
+            "aria-label": "Quantity" %>
+        <button type="button" data-action="increment" class="flex h-full w-20 cursor-pointer items-center justify-center rounded-r-lg bg-gray-50 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="flex flex-col space-y-3 sm:flex-row sm:space-x-3 sm:space-y-0">
+      <%= f.button type: "submit", 
+          class: "flex flex-1 items-center justify-center rounded-md border border-transparent bg-blue-600 px-8 py-3 text-base font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-400",
+          disabled: product.inventory_quantity <= 0 do %>
+        <svg class="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        Add to Cart
+      <% end %>
+      
+      <!-- Wishlist Button -->
+      <button type="button" class="flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-3 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" id="wishlist-button">
+        <svg class="mr-2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+        </svg>
+        Save
+      </button>
+      
+      <!-- Share Button -->
+      <button type="button" class="flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-3 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" id="share-button">
+        <svg class="mr-2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+        </svg>
+        Share
+      </button>
+    </div>
+  <% end %>
+  
+  <!-- Stock Message -->
+  <% if product.inventory_quantity <= 0 %>
+    <div class="mt-3 flex items-center text-sm text-red-600">
+      <svg class="mr-1.5 h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <p>This product is currently out of stock.</p>
+    </div>
+  <% elsif product.inventory_quantity < 5 %>
+    <div class="mt-3 flex items-center text-sm text-orange-600">
+      <svg class="mr-1.5 h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <p>Only <%= product.inventory_quantity %> left in stock - order soon!</p>
+    </div>
+  <% end %>
+</div>
+
+<!-- Share Modal (Hidden initially) -->
+<div id="share-modal" class="fixed inset-0 z-50 hidden bg-black bg-opacity-50 flex items-center justify-center">
+  <div class="relative bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+    <button type="button" class="absolute top-3 right-3 text-gray-400 hover:text-gray-500" id="close-share-modal">
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+    
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Share this product</h3>
+    
+    <div class="grid grid-cols-4 gap-4">
+      <a href="https://www.facebook.com/sharer/sharer.php?u=<%= product_url(product) %>" target="_blank" class="flex flex-col items-center justify-center p-3 rounded-lg bg-blue-50 hover:bg-blue-100">
+        <svg class="h-8 w-8 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
+        </svg>
+        <span class="mt-1 text-xs">Facebook</span>
+      </a>
+      
+      <a href="https://twitter.com/intent/tweet?text=Check out this product: <%= product.name %>&url=<%= product_url(product) %>" target="_blank" class="flex flex-col items-center justify-center p-3 rounded-lg bg-blue-50 hover:bg-blue-100">
+        <svg class="h-8 w-8 text-blue-400" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
+        </svg>
+        <span class="mt-1 text-xs">Twitter</span>
+      </a>
+      
+      <a href="https://pinterest.com/pin/create/button/?url=<%= product_url(product) %>&media=<%= product.primary_image_url %>&description=<%= product.name %>" target="_blank" class="flex flex-col items-center justify-center p-3 rounded-lg bg-red-50 hover:bg-red-100">
+        <svg class="h-8 w-8 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 0a12 12 0 00-4.373 23.178c-.017-.137-.031-.278-.031-.426 0-1.13.243-2.152.681-2.879.099-.164.184-.334.254-.51.056-.142.101-.285.135-.428.158.012.318.024.475.024 1.68 0 3.254-.535 4.155-2.674.901-2.14-.154-3.218-1.059-4.22-.905-1.002-1.056-1.426-.669-2.228.388-.802 1.548-.802 2.243-1.603.696-.802.542-2.381-1.59-4.494C10.677 1.606 8.248 0 6.292 0 2.873 0 0 2.873 0 6.292c0 3.419 2.873 6.292 6.292 6.292.227 0 .451-.012.673-.036-.227.673-.353 1.348-.353 2.023 0 3.419 2.873 6.292 6.292 6.292 3.419 0 6.292-2.873 6.292-6.292 0-3.419-2.873-6.292-6.292-6.292-.227 0-.451.012-.673.036.227-.673.353-1.348.353-2.023 0-3.419-2.873-6.292-6.292-6.292z" />
+        </svg>
+        <span class="mt-1 text-xs">Pinterest</span>
+      </a>
+      
+      <button type="button" id="copy-link-btn" class="flex flex-col items-center justify-center p-3 rounded-lg bg-gray-50 hover:bg-gray-100">
+        <svg class="h-8 w-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <span class="mt-1 text-xs">Copy Link</span>
+      </button>
+    </div>
+    
+    <div class="mt-4">
+      <label for="share-url" class="sr-only">Product URL</label>
+      <div class="flex rounded-md shadow-sm">
+        <input type="text" id="share-url" value="<%= product_url(product) %>" readonly class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+        <button type="button" id="copy-url-btn" class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+          Copy
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,184 @@
+<%= form_with model: [:admin, @product, product_variant], class: "space-y-8 divide-y divide-gray-200" do |f| %>
+  <div class="space-y-8 divide-y divide-gray-200">
+    <div>
+      <div>
+        <h3 class="text-base font-semibold leading-6 text-gray-900">Variant Information</h3>
+        <p class="mt-1 text-sm text-gray-500">This variant information will be used for inventory and order management.</p>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+        <div class="sm:col-span-4">
+          <%= f.label :name, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.text_field :name, placeholder: @product.name, class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <p class="mt-1 text-xs text-gray-500">Leave blank to use product name</p>
+          <% if product_variant.errors[:name].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product_variant.errors[:name].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-3">
+          <%= f.label :price, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2 relative rounded-md shadow-sm">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+              <span class="text-gray-500 sm:text-sm">$</span>
+            </div>
+            <%= f.number_field :price, step: '0.01', min: 0, placeholder: @product.price, class: "block w-full rounded-md border-0 py-1.5 pl-7 pr-12 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <p class="mt-1 text-xs text-gray-500">Leave blank to use product price</p>
+          <% if product_variant.errors[:price].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product_variant.errors[:price].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-3">
+          <%= f.label :compare_at_price, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2 relative rounded-md shadow-sm">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+              <span class="text-gray-500 sm:text-sm">$</span>
+            </div>
+            <%= f.number_field :compare_at_price, step: '0.01', min: 0, class: "block w-full rounded-md border-0 py-1.5 pl-7 pr-12 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <p class="mt-1 text-xs text-gray-500">Optional. Used to show a discounted price.</p>
+          <% if product_variant.errors[:compare_at_price].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product_variant.errors[:compare_at_price].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-3">
+          <%= f.label :sku, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.text_field :sku, class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product_variant.errors[:sku].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product_variant.errors[:sku].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-3">
+          <%= f.label :barcode, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.text_field :barcode, class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product_variant.errors[:barcode].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product_variant.errors[:barcode].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-2">
+          <%= f.label :inventory_quantity, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.number_field :inventory_quantity, min: 0, class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product_variant.errors[:inventory_quantity].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product_variant.errors[:inventory_quantity].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-2">
+          <%= f.label :inventory_policy, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.select :inventory_policy, [['Deny when out of stock', 'deny'], ['Continue selling when out of stock', 'continue']], {}, class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product_variant.errors[:inventory_policy].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product_variant.errors[:inventory_policy].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-2">
+          <%= f.label :weight, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.number_field :weight, step: '0.01', min: 0, class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product_variant.errors[:weight].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product_variant.errors[:weight].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-6">
+          <div class="relative flex gap-x-3">
+            <div class="flex h-6 items-center">
+              <%= f.check_box :taxable, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600" %>
+            </div>
+            <div class="text-sm leading-6">
+              <label for="product_variant_taxable" class="font-medium text-gray-900">Charge tax on this variant</label>
+            </div>
+          </div>
+        </div>
+
+        <% if @product.physical? %>
+          <div class="sm:col-span-6">
+            <div class="relative flex gap-x-3">
+              <div class="flex h-6 items-center">
+                <%= f.check_box :requires_shipping, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600" %>
+              </div>
+              <div class="text-sm leading-6">
+                <label for="product_variant_requires_shipping" class="font-medium text-gray-900">This variant requires shipping</label>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <% if params[:action] == 'new' || params[:action] == 'create' %>
+      <div class="pt-8">
+        <div>
+          <h3 class="text-base font-semibold leading-6 text-gray-900">Variant Options</h3>
+          <p class="mt-1 text-sm text-gray-500">Define the options that make this variant unique (e.g., size, color).</p>
+        </div>
+        <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+          <div class="sm:col-span-3">
+            <%= f.label :option1, "Option 1 Name", class: "block text-sm font-medium leading-6 text-gray-900" %>
+            <div class="mt-2">
+              <%= f.text_field :option1, placeholder: "Color", class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+            </div>
+          </div>
+
+          <div class="sm:col-span-3">
+            <%= f.label :option1_value, "Option 1 Value", class: "block text-sm font-medium leading-6 text-gray-900" %>
+            <div class="mt-2">
+              <%= f.text_field :option1_value, placeholder: "Blue", class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+            </div>
+          </div>
+
+          <div class="sm:col-span-3">
+            <%= f.label :option2, "Option 2 Name", class: "block text-sm font-medium leading-6 text-gray-900" %>
+            <div class="mt-2">
+              <%= f.text_field :option2, placeholder: "Size", class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+            </div>
+          </div>
+
+          <div class="sm:col-span-3">
+            <%= f.label :option2_value, "Option 2 Value", class: "block text-sm font-medium leading-6 text-gray-900" %>
+            <div class="mt-2">
+              <%= f.text_field :option2_value, placeholder: "Medium", class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+            </div>
+          </div>
+
+          <div class="sm:col-span-3">
+            <%= f.label :option3, "Option 3 Name", class: "block text-sm font-medium leading-6 text-gray-900" %>
+            <div class="mt-2">
+              <%= f.text_field :option3, placeholder: "Material", class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+            </div>
+          </div>
+
+          <div class="sm:col-span-3">
+            <%= f.label :option3_value, "Option 3 Value", class: "block text-sm font-medium leading-6 text-gray-900" %>
+            <div class="mt-2">
+              <%= f.text_field :option3_value, placeholder: "Cotton", class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="pt-5">
+    <div class="flex justify-end gap-x-3">
+      <%= link_to 'Cancel', admin_product_path(@product), class: "rounded-md bg-white py-2 px-3 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+      <%= f.submit class: "inline-flex justify-center rounded-md bg-indigo-600 py-2 px-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+    </div>
+  </div>
+<% end %>

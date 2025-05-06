@@ -1,0 +1,394 @@
+<div class="md:flex md:items-center md:justify-between pb-6">
+  <div class="min-w-0 flex-1">
+    <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">Order <%= @order.order_number %></h2>
+  </div>
+  <div class="mt-4 flex md:ml-4 md:mt-0">
+    <% if @order.cancelled? %>
+      <span class="inline-flex items-center rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-800 ring-1 ring-inset ring-red-600/20">
+        This order was cancelled
+        <% if @order.cancel_reason.present? %>
+          - <%= @order.cancel_reason %>
+        <% end %>
+      </span>
+    <% else %>
+      <div class="flex space-x-3">
+        <% if !@order.fulfilled? %>
+          <%= link_to '#', class: "inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" do %>
+            <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+            </svg>
+            Fulfill Order
+          <% end %>
+        <% end %>
+        <button type="button" class="inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+          <svg class="-ml-0.5 mr-1.5 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+          </svg>
+          Print Packing Slip
+        </button>
+        <button type="button" class="inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+          More
+          <svg class="-mr-0.5 ml-1.5 h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+  <!-- Order details -->
+  <div class="lg:col-span-2">
+    <div class="bg-white shadow sm:rounded-lg mb-6">
+      <div class="px-4 py-5 sm:px-6">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Order Details</h3>
+        <p class="mt-1 max-w-2xl text-sm text-gray-500">Order placed on <%= @order.created_at.strftime("%B %d, %Y at %H:%M") %></p>
+      </div>
+      <div class="border-t border-gray-200 px-4 py-5 sm:px-6">
+        <dl class="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2">
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Order Number</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @order.order_number %></dd>
+          </div>
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Customer</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              <%= link_to @order.customer.full_name, '#', class: "text-indigo-600 hover:text-indigo-900" %>
+              <div class="text-gray-500"><%= @order.email %></div>
+            </dd>
+          </div>
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Status</dt>
+            <dd class="mt-1">
+              <% status_classes = {
+                'pending' => 'bg-yellow-100 text-yellow-800 ring-1 ring-inset ring-yellow-600/20',
+                'paid' => 'bg-green-50 text-green-700 ring-1 ring-inset ring-green-600/20',
+                'fulfilled' => 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-700/10',
+                'refunded' => 'bg-purple-50 text-purple-700 ring-1 ring-inset ring-purple-700/10',
+                'cancelled' => 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/10'
+              } %>
+              <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium <%= status_classes[@order.status] || 'bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-700/10' %>">
+                <%= @order.status.titleize %>
+              </span>
+            </dd>
+          </div>
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Payment Status</dt>
+            <dd class="mt-1">
+              <% payment_classes = {
+                'pending' => 'bg-yellow-100 text-yellow-800 ring-1 ring-inset ring-yellow-600/20',
+                'authorized' => 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-700/10',
+                'paid' => 'bg-green-50 text-green-700 ring-1 ring-inset ring-green-600/20',
+                'partially_paid' => 'bg-yellow-50 text-yellow-700 ring-1 ring-inset ring-yellow-600/20',
+                'refunded' => 'bg-purple-50 text-purple-700 ring-1 ring-inset ring-purple-700/10'
+              } %>
+              <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium <%= payment_classes[@order.financial_status] || 'bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-700/10' %>">
+                <%= @order.financial_status.titleize %>
+              </span>
+              <% if @order.payment_method.present? %>
+                <div class="text-gray-500 mt-1">via <%= @order.payment_method %></div>
+              <% end %>
+            </dd>
+          </div>
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Fulfillment Status</dt>
+            <dd class="mt-1">
+              <% fulfillment_classes = {
+                'fulfilled' => 'bg-green-50 text-green-700 ring-1 ring-inset ring-green-600/20',
+                'partially_fulfilled' => 'bg-yellow-50 text-yellow-700 ring-1 ring-inset ring-yellow-600/20'
+              } %>
+              <% if @order.fulfillment_status.present? %>
+                <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium <%= fulfillment_classes[@order.fulfillment_status] || 'bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-700/10' %>">
+                  <%= @order.fulfillment_status.titleize %>
+                </span>
+              <% else %>
+                <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-700/10">
+                  Unfulfilled
+                </span>
+              <% end %>
+            </dd>
+          </div>
+          <% if @order.notes.present? %>
+            <div class="sm:col-span-2">
+              <dt class="text-sm font-medium text-gray-500">Notes</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @order.notes %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Line Items -->
+    <div class="bg-white shadow sm:rounded-lg mb-6">
+      <div class="px-4 py-5 sm:px-6">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Items Ordered</h3>
+      </div>
+      <div class="border-t border-gray-200">
+        <div class="overflow-hidden">
+          <table class="min-w-full divide-y divide-gray-300">
+            <thead class="bg-gray-50">
+              <tr>
+                <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Item</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">SKU</th>
+                <th scope="col" class="px-3 py-3.5 text-right text-sm font-semibold text-gray-900">Price</th>
+                <th scope="col" class="px-3 py-3.5 text-right text-sm font-semibold text-gray-900">Quantity</th>
+                <th scope="col" class="px-3 py-3.5 text-right text-sm font-semibold text-gray-900">Total</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 bg-white">
+              <% @order.order_line_items.product_items.each do |line_item| %>
+                <tr>
+                  <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
+                    <div class="font-medium text-gray-900"><%= line_item.title %></div>
+                    <% if line_item.variant_title.present? %>
+                      <div class="text-gray-500"><%= line_item.variant_title %></div>
+                    <% end %>
+                    <% if line_item.fulfillment_status.present? %>
+                      <div class="mt-1">
+                        <% fulfillment_classes = {
+                          'fulfilled' => 'bg-green-50 text-green-700',
+                          'refunded' => 'bg-purple-50 text-purple-700'
+                        } %>
+                        <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium <%= fulfillment_classes[line_item.fulfillment_status] || 'bg-gray-100 text-gray-700' %>">
+                          <%= line_item.fulfillment_status.titleize %>
+                        </span>
+                      </div>
+                    <% end %>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><%= line_item.sku.presence || '-' %></td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-right"><%= number_to_currency(line_item.price) %></td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-right"><%= line_item.quantity %></td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-right"><%= number_to_currency(line_item.total_price) %></td>
+                </tr>
+              <% end %>
+              
+              <!-- Shipping line -->
+              <% shipping_items = @order.order_line_items.shipping_items %>
+              <% if shipping_items.any? %>
+                <tr class="bg-gray-50">
+                  <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6" colspan="4">Shipping</td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-900 text-right">
+                    <%= number_to_currency(@order.shipping_price) %>
+                  </td>
+                </tr>
+              <% end %>
+              
+              <!-- Tax line -->
+              <% if @order.total_tax > 0 %>
+                <tr class="bg-gray-50">
+                  <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6" colspan="4">Tax</td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-900 text-right">
+                    <%= number_to_currency(@order.total_tax) %>
+                  </td>
+                </tr>
+              <% end %>
+              
+              <!-- Discount line -->
+              <% if @order.total_discounts > 0 %>
+                <tr class="bg-gray-50">
+                  <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6" colspan="4">Discounts</td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-900 text-right">
+                    -<%= number_to_currency(@order.total_discounts) %>
+                  </td>
+                </tr>
+              <% end %>
+              
+              <!-- Total -->
+              <tr class="bg-gray-50">
+                <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6" colspan="4">Total</td>
+                <td class="whitespace-nowrap px-3 py-4 text-sm font-bold text-gray-900 text-right">
+                  <%= number_to_currency(@order.total_price) %>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Fulfillments -->
+    <% if @order.fulfillments.any? %>
+      <div class="bg-white shadow sm:rounded-lg mb-6">
+        <div class="px-4 py-5 sm:px-6">
+          <h3 class="text-lg font-medium leading-6 text-gray-900">Fulfillments</h3>
+        </div>
+        <div class="border-t border-gray-200">
+          <ul role="list" class="divide-y divide-gray-200">
+            <% @order.fulfillments.each do |fulfillment| %>
+              <li class="px-4 py-4 sm:px-6">
+                <div class="flex items-center justify-between">
+                  <p class="font-medium text-gray-900">
+                    Fulfillment #<%= fulfillment.id %>
+                    <% status_classes = {
+                      'pending' => 'bg-yellow-100 text-yellow-800',
+                      'fulfilled' => 'bg-green-50 text-green-700',
+                      'cancelled' => 'bg-red-50 text-red-700'
+                    } %>
+                    <span class="ml-2 inline-flex items-center rounded-md px-2 py-1 text-xs font-medium <%= status_classes[fulfillment.status] || 'bg-gray-100 text-gray-700' %>">
+                      <%= fulfillment.status.titleize %>
+                    </span>
+                  </p>
+                  <p class="text-sm text-gray-500"><%= fulfillment.created_at.strftime("%b %d, %Y %H:%M") %></p>
+                </div>
+                
+                <div class="mt-2">
+                  <% if fulfillment.tracking_number.present? %>
+                    <p class="text-sm text-gray-500">
+                      Tracking: 
+                      <% if fulfillment.tracking_url.present? %>
+                        <%= link_to fulfillment.tracking_number, fulfillment.tracking_url, target: "_blank", class: "text-indigo-600 hover:text-indigo-900" %>
+                      <% else %>
+                        <%= fulfillment.tracking_number %>
+                      <% end %>
+                      <% if fulfillment.tracking_company.present? %>
+                        via <%= fulfillment.tracking_company %>
+                      <% end %>
+                    </p>
+                  <% end %>
+                  
+                  <% if fulfillment.shipped_at.present? %>
+                    <p class="text-sm text-gray-500 mt-1">Shipped on <%= fulfillment.shipped_at.strftime("%b %d, %Y") %></p>
+                  <% end %>
+                </div>
+                
+                <div class="mt-4">
+                  <h4 class="text-sm font-medium text-gray-900">Items</h4>
+                  <ul role="list" class="mt-2 divide-y divide-gray-200 border-t border-b border-gray-200">
+                    <% fulfillment.fulfillment_line_items.each do |line_item| %>
+                      <li class="flex py-2">
+                        <p class="text-sm font-medium text-gray-900"><%= line_item.order_line_item.title %></p>
+                        <p class="ml-auto text-sm text-gray-500">Quantity: <%= line_item.quantity %></p>
+                      </li>
+                    <% end %>
+                  </ul>
+                </div>
+                
+                <% if fulfillment.notes.present? %>
+                  <div class="mt-2">
+                    <p class="text-sm text-gray-500"><%= fulfillment.notes %></p>
+                  </div>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="lg:col-span-1">
+    <!-- Customer Info -->
+    <div class="bg-white shadow sm:rounded-lg mb-6">
+      <div class="px-4 py-5 sm:px-6">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-medium leading-6 text-gray-900">Customer</h3>
+          <%= link_to '#', class: "text-sm text-indigo-600 hover:text-indigo-900" do %>
+            View customer
+          <% end %>
+        </div>
+      </div>
+      <div class="border-t border-gray-200 px-4 py-5 sm:px-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
+            <span class="font-medium text-gray-500"><%= @order.customer.first_name.first %></span>
+          </div>
+          <div class="ml-3">
+            <p class="text-sm font-medium text-gray-900"><%= @order.customer.full_name %></p>
+            <p class="text-sm text-gray-500"><%= @order.email %></p>
+          </div>
+        </div>
+        
+        <div class="mt-3">
+          <% if @order.customer.orders_count > 0 %>
+            <p class="text-sm text-gray-500">
+              <%= pluralize(@order.customer.orders_count, 'order') %>
+              <% if @order.customer.total_spent > 0 %>
+                • <%= number_to_currency(@order.customer.total_spent) %> spent
+              <% end %>
+            </p>
+          <% end %>
+          
+          <% if @order.customer.last_order_at.present? && @order.customer.last_order_at != @order.created_at %>
+            <p class="text-sm text-gray-500 mt-1">
+              Last order: <%= @order.customer.last_order_at.strftime("%b %d, %Y") %>
+            </p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Shipping Address -->
+    <div class="bg-white shadow sm:rounded-lg mb-6">
+      <div class="px-4 py-5 sm:px-6">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Shipping Address</h3>
+      </div>
+      <div class="border-t border-gray-200 px-4 py-5 sm:px-6">
+        <% if @order.shipping_address.present? %>
+          <address class="not-italic text-sm text-gray-500">
+            <p class="font-medium text-gray-900"><%= @order.shipping_address['first_name'] %> <%= @order.shipping_address['last_name'] %></p>
+            <% if @order.shipping_address['company'].present? %>
+              <p><%= @order.shipping_address['company'] %></p>
+            <% end %>
+            <p><%= @order.shipping_address['address1'] %></p>
+            <% if @order.shipping_address['address2'].present? %>
+              <p><%= @order.shipping_address['address2'] %></p>
+            <% end %>
+            <p>
+              <%= @order.shipping_address['city'] %>, 
+              <% if @order.shipping_address['province'].present? %>
+                <%= @order.shipping_address['province'] %>, 
+              <% end %>
+              <%= @order.shipping_address['zip'] %>
+            </p>
+            <p><%= @order.shipping_address['country'] %></p>
+            <% if @order.shipping_address['phone'].present? %>
+              <p class="mt-2"><%= @order.shipping_address['phone'] %></p>
+            <% end %>
+          </address>
+        <% else %>
+          <p class="text-sm text-gray-500">No shipping address provided.</p>
+        <% end %>
+      </div>
+    </div>
+    
+    <!-- Billing Address -->
+    <div class="bg-white shadow sm:rounded-lg mb-6">
+      <div class="px-4 py-5 sm:px-6">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Billing Address</h3>
+      </div>
+      <div class="border-t border-gray-200 px-4 py-5 sm:px-6">
+        <% if @order.billing_address.present? %>
+          <% if @order.billing_address == @order.shipping_address %>
+            <p class="text-sm text-gray-500">Same as shipping address</p>
+          <% else %>
+            <address class="not-italic text-sm text-gray-500">
+              <p class="font-medium text-gray-900"><%= @order.billing_address['first_name'] %> <%= @order.billing_address['last_name'] %></p>
+              <% if @order.billing_address['company'].present? %>
+                <p><%= @order.billing_address['company'] %></p>
+              <% end %>
+              <p><%= @order.billing_address['address1'] %></p>
+              <% if @order.billing_address['address2'].present? %>
+                <p><%= @order.billing_address['address2'] %></p>
+              <% end %>
+              <p>
+                <%= @order.billing_address['city'] %>, 
+                <% if @order.billing_address['province'].present? %>
+                  <%= @order.billing_address['province'] %>, 
+                <% end %>
+                <%= @order.billing_address['zip'] %>
+              </p>
+              <p><%= @order.billing_address['country'] %></p>
+              <% if @order.billing_address['phone'].present? %>
+                <p class="mt-2"><%= @order.billing_address['phone'] %></p>
+              <% end %>
+            </address>
+          <% end %>
+        <% else %>
+          <p class="text-sm text-gray-500">No billing address provided.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+# robots.txt for <%= @account.name %>
+User-agent: *
+Allow: /
+
+# Sitemaps
+Sitemap: <%= request.protocol %><%= @account.subdomain %>.<%= ENV['BASE_DOMAIN'] || request.domain %>/sitemap.xml
+
+# Disallow admin areas
+Disallow: /admin/
+Disallow: /accounts/
+Disallow: /checkout/
+Disallow: /cart/
+
+# Disallow specific files
+Disallow: /*.json$
+Disallow: /*.xml$
+Allow: /sitemap.xml

@@ -1,0 +1,16 @@
+# test/fixtures/account_users.yml
+
+one:
+  account: one
+  user: one
+  role: owner
+
+two:
+  account: two
+  user: one
+  role: owner
+
+three:
+  account: one
+  user: two
+  role: member

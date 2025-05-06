@@ -1,0 +1,339 @@
+/* Advanced UI Component Styles */
+
+/* Mobile Menu Component */
+.mobile-menu-enter {
+  animation: mobile-menu-slide-in 0.3s ease forwards;
+  transform-origin: top;
+  opacity: 0;
+}
+
+.mobile-menu-leave {
+  animation: mobile-menu-slide-out 0.3s ease forwards;
+  transform-origin: top;
+}
+
+@keyframes mobile-menu-slide-in {
+  0% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes mobile-menu-slide-out {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+
+/* Notification Component */
+.notification {
+  position: relative;
+  overflow: hidden;
+}
+
+.notification .progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background-color: rgba(255, 255, 255, 0.3);
+  width: 100%;
+}
+
+.notification .progress-bar.animate-progress {
+  width: 100%;
+  animation: progress-bar-shrink var(--duration) linear forwards;
+}
+
+@keyframes progress-bar-shrink {
+  0% { width: 100%; }
+  100% { width: 0%; }
+}
+
+/* Modal Component */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.75);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 40;
+  transition: opacity 0.3s ease-out;
+}
+
+.modal-container {
+  position: relative;
+  margin: 1.5rem;
+  max-width: 28rem;
+  width: 100%;
+  border-radius: 0.5rem;
+  background-color: rgba(31, 41, 55, 1);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  transform: translateX(0);
+  transition: all 0.3s ease-out;
+  z-index: 41;
+}
+
+@media (min-width: 640px) {
+  .modal-container {
+    margin: 0 auto;
+    max-width: 36rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .modal-container {
+    max-width: 42rem;
+  }
+}
+
+/* Dropdown Component */
+[data-controller="dropdown"] [data-dropdown-target="menu"] {
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+}
+
+/* Drag & Drop Component */
+.drag-handle {
+  cursor: move;
+}
+
+.draggable-item {
+  transition: background-color 0.2s ease;
+}
+
+.draggable-item.dragging {
+  opacity: 0.5;
+  background-color: rgba(59, 130, 246, 0.1);
+}
+
+.draggable-ghost {
+  background-color: rgba(59, 130, 246, 0.1);
+  border: 2px dashed rgba(59, 130, 246, 0.4);
+}
+
+/* Theme Editor */
+.theme-editor {
+  height: calc(100vh - 64px);
+  overflow: hidden;
+}
+
+/* Data Tables */
+.data-table-row-hover:hover {
+  background-color: rgba(55, 65, 81, 0.5);
+}
+
+/* Rich Text Editor (for Trix) */
+trix-toolbar {
+  background-color: #374151 !important;
+  border-color: #4B5563 !important;
+  border-top-left-radius: 0.375rem;
+  border-top-right-radius: 0.375rem;
+  padding: 0.25rem;
+}
+
+trix-toolbar .trix-button {
+  border-color: #4B5563 !important;
+  background-color: #374151 !important;
+  color: #E5E7EB !important;
+}
+
+trix-toolbar .trix-button:hover {
+  background-color: #4B5563 !important;
+}
+
+trix-toolbar .trix-button.trix-active {
+  background-color: #6B7280 !important;
+}
+
+trix-editor {
+  min-height: 12rem;
+  background-color: #1F2937 !important;
+  color: #F9FAFB !important;
+  border-color: #4B5563 !important;
+  border-bottom-left-radius: 0.375rem;
+  border-bottom-right-radius: 0.375rem;
+  padding: 0.5rem 0.75rem;
+}
+
+/* Tabs Component */
+[data-controller="tabs"] [data-tabs-target="tab"] {
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Color Picker Component */
+.color-picker-swatch {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.375rem;
+  border: 2px solid #4B5563;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.color-picker-swatch:hover {
+  transform: scale(1.1);
+}
+
+/* Image Upload Preview */
+.image-preview {
+  position: relative;
+  background-color: #374151;
+  border-radius: 0.375rem;
+  overflow: hidden;
+  aspect-ratio: 1;
+}
+
+.image-preview img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+
+.image-preview .image-actions {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(17, 24, 39, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.image-preview:hover .image-actions {
+  opacity: 1;
+}
+
+/* Charts customization */
+.chart-container {
+  background-color: #1F2937;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  padding: 1rem;
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #4B5563 #1F2937;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #1F2937;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #4B5563;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #6B7280;
+}
+
+/* Tooltip */
+.tooltip {
+  position: relative;
+}
+
+.tooltip .tooltip-text {
+  visibility: hidden;
+  width: max-content;
+  max-width: 200px;
+  background-color: #111827;
+  color: #F9FAFB;
+  text-align: center;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  position: absolute;
+  z-index: 100;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  font-size: 0.875rem;
+}
+
+.tooltip .tooltip-text::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: #111827 transparent transparent transparent;
+}
+
+.tooltip:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Toggle/Switch Component */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 3rem;
+  height: 1.5rem;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #374151;
+  transition: .4s;
+  border-radius: 9999px;
+}
+
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 1rem;
+  width: 1rem;
+  left: 0.25rem;
+  bottom: 0.25rem;
+  background-color: white;
+  transition: .4s;
+  border-radius: 50%;
+}
+
+input:checked + .toggle-slider {
+  background-color: #3B82F6;
+}
+
+input:focus + .toggle-slider {
+  box-shadow: 0 0 1px #3B82F6;
+}
+
+input:checked + .toggle-slider:before {
+  transform: translateX(1.5rem);
+}

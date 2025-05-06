@@ -1,0 +1,101 @@
+<div class="md:flex md:items-center md:justify-between pb-6">
+  <div class="min-w-0 flex-1">
+    <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">Edit Storefront</h2>
+  </div>
+  <div class="mt-4 flex md:ml-4 md:mt-0">
+    <%= link_to admin_storefront_path(@storefront), class: "ml-3 inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" do %>
+      <svg class="-ml-0.5 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+      Back
+    <% end %>
+  </div>
+</div>
+
+<div class="mt-4">
+  <div class="overflow-hidden rounded-lg bg-white shadow">
+    <div class="px-4 py-5 sm:p-6">
+      <%= form_with(model: [:admin, @storefront], class: "space-y-8") do |form| %>
+        <% if @storefront.errors.any? %>
+          <div class="rounded-md bg-red-50 p-4">
+            <div class="flex">
+              <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+                </svg>
+              </div>
+              <div class="ml-3">
+                <h3 class="text-sm font-medium text-red-800">There were <%= pluralize(@storefront.errors.count, "error") %> with your submission</h3>
+                <div class="mt-2 text-sm text-red-700">
+                  <ul class="list-disc pl-5 space-y-1">
+                    <% @storefront.errors.full_messages.each do |message| %>
+                      <li><%= message %></li>
+                    <% end %>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+        <div class="space-y-8 divide-y divide-gray-200">
+          <div class="space-y-6">
+            <div>
+              <h3 class="text-lg font-medium leading-6 text-gray-900">Storefront Information</h3>
+              <p class="mt-1 text-sm text-gray-500">Basic information about your storefront.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+              <div class="sm:col-span-4">
+                <%= form.label :name, class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.text_field :name, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <%= form.label :currency, class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.select :currency, [["USD - US Dollar", "USD"], ["EUR - Euro", "EUR"], ["GBP - British Pound", "GBP"], ["CAD - Canadian Dollar", "CAD"], ["AUD - Australian Dollar", "AUD"], ["JPY - Japanese Yen", "JPY"]], {}, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <%= form.label :primary_locale, class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.select :primary_locale, [["English", "en"], ["French", "fr"], ["Spanish", "es"], ["German", "de"], ["Italian", "it"], ["Japanese", "ja"]], {}, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <%= form.label :timezone, class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.select :timezone, [["UTC", "UTC"], ["Eastern Time (US & Canada)", "Eastern Time (US & Canada)"], ["Central Time (US & Canada)", "Central Time (US & Canada)"], ["Pacific Time (US & Canada)", "Pacific Time (US & Canada)"], ["London", "London"], ["Paris", "Paris"], ["Tokyo", "Tokyo"]], {}, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <div class="flex items-start">
+                  <div class="flex h-5 items-center">
+                    <%= form.check_box :active, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+                  </div>
+                  <div class="ml-3 text-sm">
+                    <%= form.label :active, "Active", class: "font-medium text-gray-700" %>
+                    <p class="text-gray-500">Enable or disable your storefront.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-5">
+          <div class="flex justify-end">
+            <%= link_to "Cancel", admin_storefront_path(@storefront), class: "rounded-md border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" %>
+            <%= form.submit "Save", class: "ml-3 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

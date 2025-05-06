@@ -1,0 +1,211 @@
+<%= content_for :page_title, "Products" %>
+<div class="bg-gradient-to-b from-gray-50 to-white">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <%# Page Header with Search and Filters %>
+    <div class="py-8 md:py-12">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+        <div class="mb-6 md:mb-0">
+          <h1 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+            <% if @category %>
+              <%= @category.name %>
+            <% elsif @query.present? %>
+              Search Results for "<%= @query %>"
+            <% else %>
+              Our Products
+            <% end %>
+          </h1>
+          <p class="mt-2 text-lg text-gray-600">
+            <% if @category && @category.description.present? %>
+              <%= truncate_description(@category.description) %>
+            <% elsif @query.present? %>
+              Found <%= pluralize(@products.size, 'product') %> matching your search
+            <% else %>
+              Discover our curated collection of premium products
+            <% end %>
+          </p>
+        </div>
+
+        <%# Search Form %>
+        <div class="w-full md:w-auto">
+          <%= form_with url: search_path(subdomain: params[:subdomain]), method: :get, class: "flex" do |f| %>
+            <%= f.text_field :q, value: @query, placeholder: "Search products...",
+                class: "w-full rounded-l-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+            <button type="submit" class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </button>
+          <% end %>
+        </div>
+      </div>
+
+      <%# Category Filters %>
+      <% if @account.product_categories.count > 0 %>
+        <div class="mt-8 flex flex-wrap items-center gap-2">
+          <%= link_to "All Products", products_path(subdomain: params[:subdomain]),
+              class: "inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium #{!@category ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'}" %>
+
+          <% @account.product_categories.order(:name).each do |category| %>
+            <%= link_to category.name, category_path(subdomain: params[:subdomain], id: category.slug),
+                class: "inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium #{@category&.id == category.id ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'}" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <%# Products Grid %>
+    <div class="pb-16">
+      <% if @products.any? %>
+        <div class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:gap-x-8">
+          <% @products.each do |product| %>
+            <div class="group relative overflow-hidden rounded-lg shadow-sm hover:shadow-md transition-all duration-300 bg-white">
+              <%# Product Image with Hover Effect %>
+              <div class="aspect-h-1 aspect-w-1 overflow-hidden rounded-t-lg bg-gray-100">
+                <%= link_to product_path(subdomain: params[:subdomain], id: product.slug), class: "block h-full w-full" do %>
+                  <% if product.primary_image_url %>
+                    <%= image_tag product.primary_image_url,
+                        alt: product.name,
+                        class: "h-full w-full object-cover object-center transform transition-transform duration-500 group-hover:scale-105",
+                        loading: "lazy",
+                        width: 300,
+                        height: 300 %>
+                  <% else %>
+                    <div class="flex h-full items-center justify-center">
+                      <svg class="h-16 w-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                  <% end %>
+
+                  <%# Product Type Badge %>
+                  <div class="absolute top-2 left-2">
+                    <span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">
+                      <%= product.product_type.titleize %>
+                    </span>
+                  </div>
+
+                  <%# Sale Badge %>
+                  <% if product.compare_at_price.present? && product.compare_at_price > product.price %>
+                    <div class="absolute top-2 right-2">
+                      <span class="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">
+                        <%= number_to_percentage(100 - (product.price / product.compare_at_price * 100), precision: 0) %> OFF
+                      </span>
+                    </div>
+                  <% end %>
+                <% end %>
+              </div>
+
+              <%# Product Info %>
+              <div class="p-4">
+                <%# Categories %>
+                <% if product.product_categories.any? %>
+                  <div class="mb-2 flex flex-wrap gap-1">
+                    <% product.product_categories.first(2).each do |category| %>
+                      <%= link_to category.name, category_path(subdomain: params[:subdomain], id: category.slug), class: "text-xs text-gray-500 hover:text-gray-700" %>
+                    <% end %>
+                    <% if product.product_categories.size > 2 %>
+                      <span class="text-xs text-gray-500">+<%= product.product_categories.size - 2 %> more</span>
+                    <% end %>
+                  </div>
+                <% end %>
+
+                <%# Product Name %>
+                <h3 class="text-base font-medium text-gray-900 group-hover:text-blue-600 transition-colors duration-200">
+                  <%= link_to product.name, product_path(subdomain: params[:subdomain], id: product.slug), class: "hover:text-blue-600" %>
+                </h3>
+
+                <%# Price %>
+                <div class="mt-2 flex items-center">
+                  <p class="font-medium text-gray-900"><%= number_to_currency(product.price) %></p>
+                  <% if product.compare_at_price.present? && product.compare_at_price > product.price %>
+                    <p class="ml-2 text-sm text-gray-500 line-through"><%= number_to_currency(product.compare_at_price) %></p>
+                  <% end %>
+                </div>
+
+                <%# Quick Add Button - Appears on Hover %>
+                <div class="mt-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <%= button_to "/cart/add", method: :post, class: "w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" do %>
+                    <%= hidden_field_tag :product_id, product.id %>
+                    <%= hidden_field_tag :variant_id, product.default_variant&.id %>
+                    <%= hidden_field_tag :quantity, 1 %>
+                    Quick Add
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <%# Pagination %>
+        <% if @pagy.pages > 1 %>
+          <div class="mt-12 flex justify-center">
+            <%== pagy_nav(@pagy) %>
+          </div>
+        <% end %>
+      <% else %>
+        <%# No Products Found %>
+        <div class="py-12 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <h3 class="mt-2 text-lg font-medium text-gray-900">No products found</h3>
+          <p class="mt-1 text-gray-500">
+            <% if @query.present? %>
+              We couldn't find any products matching "<%= @query %>".
+            <% elsif @category %>
+              There are no products in this category yet.
+            <% else %>
+              There are no products available at the moment.
+            <% end %>
+          </p>
+          <div class="mt-6">
+            <%= link_to "View all products", products_path(subdomain: params[:subdomain]), class: "text-blue-600 hover:text-blue-500" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<%# Add JavaScript for animations and interactions %>
+<% content_for :javascript do %>
+  <script>
+    document.addEventListener('turbo:load', function() {
+      // Add animation to product cards when they come into view
+      const productCards = document.querySelectorAll('.group.relative');
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('animate-fade-in');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+
+        productCards.forEach(card => {
+          observer.observe(card);
+        });
+      }
+    });
+  </script>
+<% end %>
+
+<%# Add CSS for animations %>
+<% content_for :head do %>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+
+    .group.relative {
+      opacity: 0;
+    }
+  </style>
+<% end %>

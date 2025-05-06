@@ -1,0 +1,23 @@
+# test/fixtures/product_variants.yml
+
+one:
+  product: one
+  name: Product One Default
+  sku: PROD-001
+  price: 9.99
+  compare_at_price: 19.99
+  inventory_quantity: 100
+
+two:
+  product: two
+  name: Product Two Default
+  sku: PROD-002
+  price: 19.99
+  inventory_quantity: 0
+
+three:
+  product: three
+  name: Product Three Default
+  sku: PROD-003
+  price: 29.99
+  inventory_quantity: 50

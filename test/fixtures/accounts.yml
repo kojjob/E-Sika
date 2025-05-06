@@ -1,0 +1,11 @@
+# test/fixtures/accounts.yml
+
+one:
+  name: Test Store
+  subdomain: test
+  active: true
+
+two:
+  name: Second Store
+  subdomain: second
+  active: true

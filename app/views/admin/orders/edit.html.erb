@@ -1,0 +1,375 @@
+<div class="md:flex md:items-center md:justify-between pb-6">
+  <div class="min-w-0 flex-1">
+    <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">Edit Order #<%= @order.order_number %></h2>
+  </div>
+  <div class="mt-4 flex md:ml-4 md:mt-0">
+    <%= link_to admin_order_path(@order), class: "ml-3 inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" do %>
+      <svg class="-ml-0.5 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+      Back to Order
+    <% end %>
+  </div>
+</div>
+
+<div class="mt-4">
+  <div class="overflow-hidden rounded-lg bg-white shadow">
+    <div class="px-4 py-5 sm:p-6">
+      <%= form_with(model: [:admin, @order], class: "space-y-8") do |form| %>
+        <% if @order.errors.any? %>
+          <div class="rounded-md bg-red-50 p-4">
+            <div class="flex">
+              <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+                </svg>
+              </div>
+              <div class="ml-3">
+                <h3 class="text-sm font-medium text-red-800">There were <%= pluralize(@order.errors.count, "error") %> with your submission</h3>
+                <div class="mt-2 text-sm text-red-700">
+                  <ul class="list-disc pl-5 space-y-1">
+                    <% @order.errors.full_messages.each do |message| %>
+                      <li><%= message %></li>
+                    <% end %>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+        <div class="space-y-8 divide-y divide-gray-200">
+          <div class="space-y-6">
+            <div>
+              <h3 class="text-lg font-medium leading-6 text-gray-900">Order Information</h3>
+              <p class="mt-1 text-sm text-gray-500">Basic information about the order.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+              <div class="sm:col-span-3">
+                <%= form.label :customer_id, "Customer", class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.collection_select :customer_id, current_account.customers.order(:last_name), :id, :full_name, {}, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <%= form.label :status, class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.select :status, [["Draft", "draft"], ["Pending", "pending"], ["Processing", "processing"], ["Completed", "completed"], ["Cancelled", "cancelled"]], {}, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <%= form.label :payment_status, "Payment Status", class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.select :payment_status, [["Pending", "pending"], ["Paid", "paid"], ["Refunded", "refunded"], ["Failed", "failed"]], {}, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <%= form.label :fulfillment_status, "Fulfillment Status", class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.select :fulfillment_status, [["Unfulfilled", "unfulfilled"], ["Fulfilled", "fulfilled"], ["Partially Fulfilled", "partially_fulfilled"], ["Shipped", "shipped"], ["Delivered", "delivered"]], {}, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-6">
+                <%= form.label :notes, class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.text_area :notes, rows: 3, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-8">
+            <div>
+              <h3 class="text-lg font-medium leading-6 text-gray-900">Order Items</h3>
+              <p class="mt-1 text-sm text-gray-500">Products in this order.</p>
+            </div>
+
+            <div class="mt-6">
+              <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+                <table class="min-w-full divide-y divide-gray-300">
+                  <thead class="bg-gray-50">
+                    <tr>
+                      <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Product</th>
+                      <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Price</th>
+                      <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Quantity</th>
+                      <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total</th>
+                      <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                        <span class="sr-only">Actions</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-200 bg-white" id="order-items-container">
+                    <% if @order.order_items.any? %>
+                      <% @order.order_items.each_with_index do |item, index| %>
+                        <tr class="order-item">
+                          <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                            <%= item.product.name %>
+                            <%= form.fields_for :order_items, item do |item_form| %>
+                              <%= item_form.hidden_field :id %>
+                              <%= item_form.hidden_field :product_id %>
+                            <% end %>
+                          </td>
+                          <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            <%= number_to_currency(item.price) %>
+                            <%= form.fields_for :order_items, item do |item_form| %>
+                              <%= item_form.hidden_field :price %>
+                            <% end %>
+                          </td>
+                          <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            <%= form.fields_for :order_items, item do |item_form| %>
+                              <%= item_form.number_field :quantity, min: 1, class: "w-16 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                            <% end %>
+                          </td>
+                          <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            <%= number_to_currency(item.price * item.quantity) %>
+                          </td>
+                          <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                            <%= form.fields_for :order_items, item do |item_form| %>
+                              <%= item_form.check_box :_destroy, class: "hidden remove-item-checkbox" %>
+                              <button type="button" class="text-red-600 hover:text-red-900 remove-item-button">Remove</button>
+                            <% end %>
+                          </td>
+                        </tr>
+                      <% end %>
+                    <% else %>
+                      <tr id="no-items-message">
+                        <td colspan="5" class="py-4 pl-4 pr-3 text-sm text-gray-500 text-center sm:pl-6">
+                          No items in this order. Add products below.
+                        </td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="mt-4 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                <div class="sm:col-span-3">
+                  <label for="product_id" class="block text-sm font-medium text-gray-700">Product</label>
+                  <div class="mt-1">
+                    <select id="product_id" name="product_id" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                      <option value="">Select a product</option>
+                      <% current_account.products.order(:name).each do |product| %>
+                        <option value="<%= product.id %>" data-price="<%= product.price %>"><%= product.name %> - <%= number_to_currency(product.price) %></option>
+                      <% end %>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="sm:col-span-1">
+                  <label for="quantity" class="block text-sm font-medium text-gray-700">Quantity</label>
+                  <div class="mt-1">
+                    <input type="number" name="quantity" id="quantity" min="1" value="1" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                  </div>
+                </div>
+
+                <div class="sm:col-span-2 flex items-end">
+                  <button type="button" id="add-item-button" class="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                    <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+                    </svg>
+                    Add Item
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-8">
+            <div>
+              <h3 class="text-lg font-medium leading-6 text-gray-900">Shipping Information</h3>
+              <p class="mt-1 text-sm text-gray-500">Shipping details for this order.</p>
+            </div>
+
+            <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+              <div class="sm:col-span-3">
+                <%= form.label :shipping_name, "Full Name", class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.text_field :shipping_name, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <%= form.label :shipping_phone, "Phone", class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.telephone_field :shipping_phone, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-6">
+                <%= form.label :shipping_address_line1, "Address Line 1", class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.text_field :shipping_address_line1, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-6">
+                <%= form.label :shipping_address_line2, "Address Line 2", class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.text_field :shipping_address_line2, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <%= form.label :shipping_city, "City", class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.text_field :shipping_city, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <%= form.label :shipping_state, "State / Province", class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.text_field :shipping_state, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <%= form.label :shipping_postal_code, "ZIP / Postal Code", class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.text_field :shipping_postal_code, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <%= form.label :shipping_country, "Country", class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.text_field :shipping_country, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <%= form.label :shipping_method, "Shipping Method", class: "block text-sm font-medium text-gray-700" %>
+                <div class="mt-1">
+                  <%= form.select :shipping_method, [["Standard", "standard"], ["Express", "express"], ["Overnight", "overnight"]], {}, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-5">
+          <div class="flex justify-end">
+            <%= link_to "Cancel", admin_order_path(@order), class: "rounded-md border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" %>
+            <%= form.submit "Update Order", class: "ml-3 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const addItemButton = document.getElementById('add-item-button');
+    const productSelect = document.getElementById('product_id');
+    const quantityInput = document.getElementById('quantity');
+    const itemsContainer = document.getElementById('order-items-container');
+    const noItemsMessage = document.getElementById('no-items-message');
+    
+    let itemCount = <%= @order.order_items.count %>;
+    
+    // Set up remove buttons for existing items
+    document.querySelectorAll('.remove-item-button').forEach(button => {
+      button.addEventListener('click', function() {
+        const row = this.closest('.order-item');
+        const checkbox = row.querySelector('.remove-item-checkbox');
+        checkbox.checked = true;
+        row.style.display = 'none';
+        
+        // Check if all items are now hidden
+        const visibleItems = document.querySelectorAll('.order-item:not([style*="display: none"])');
+        if (visibleItems.length === 0 && !noItemsMessage) {
+          const newNoItemsRow = document.createElement('tr');
+          newNoItemsRow.id = 'no-items-message';
+          newNoItemsRow.innerHTML = `
+            <td colspan="5" class="py-4 pl-4 pr-3 text-sm text-gray-500 text-center sm:pl-6">
+              No items in this order. Add products below.
+            </td>
+          `;
+          itemsContainer.appendChild(newNoItemsRow);
+        }
+      });
+    });
+    
+    addItemButton.addEventListener('click', function() {
+      const productId = productSelect.value;
+      if (!productId) {
+        alert('Please select a product');
+        return;
+      }
+      
+      const quantity = parseInt(quantityInput.value, 10);
+      if (isNaN(quantity) || quantity < 1) {
+        alert('Please enter a valid quantity');
+        return;
+      }
+      
+      const selectedOption = productSelect.options[productSelect.selectedIndex];
+      const productName = selectedOption.text.split(' - ')[0];
+      const productPrice = parseFloat(selectedOption.getAttribute('data-price'));
+      const totalPrice = productPrice * quantity;
+      
+      // Remove no items message if it exists
+      if (noItemsMessage) {
+        noItemsMessage.remove();
+      }
+      
+      const newRow = document.createElement('tr');
+      newRow.className = 'order-item';
+      newRow.innerHTML = `
+        <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+          ${productName}
+          <input type="hidden" name="order[order_items_attributes][${itemCount}][product_id]" value="${productId}">
+        </td>
+        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+          ${formatCurrency(productPrice)}
+          <input type="hidden" name="order[order_items_attributes][${itemCount}][price]" value="${productPrice}">
+        </td>
+        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+          <input type="number" name="order[order_items_attributes][${itemCount}][quantity]" value="${quantity}" min="1" class="w-16 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+        </td>
+        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+          ${formatCurrency(totalPrice)}
+        </td>
+        <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+          <button type="button" class="text-red-600 hover:text-red-900 new-remove-item-button">Remove</button>
+        </td>
+      `;
+      
+      itemsContainer.appendChild(newRow);
+      
+      // Add event listener to remove button
+      newRow.querySelector('.new-remove-item-button').addEventListener('click', function() {
+        newRow.remove();
+        
+        // If no items left, add placeholder back
+        const visibleItems = document.querySelectorAll('.order-item:not([style*="display: none"])');
+        if (visibleItems.length === 0) {
+          const newNoItemsRow = document.createElement('tr');
+          newNoItemsRow.id = 'no-items-message';
+          newNoItemsRow.innerHTML = `
+            <td colspan="5" class="py-4 pl-4 pr-3 text-sm text-gray-500 text-center sm:pl-6">
+              No items in this order. Add products below.
+            </td>
+          `;
+          itemsContainer.appendChild(newNoItemsRow);
+        }
+      });
+      
+      itemCount++;
+      
+      // Reset form
+      productSelect.value = '';
+      quantityInput.value = '1';
+    });
+    
+    function formatCurrency(amount) {
+      return '$' + amount.toFixed(2);
+    }
+  });
+</script>

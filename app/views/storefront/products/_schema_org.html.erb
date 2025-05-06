@@ -1,0 +1,41 @@
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": "<%= product.name %>",
+  "image": "<%= product.primary_image_url || default_image_url %>",
+  "description": "<%= ActionView::Base.full_sanitizer.sanitize(product.description.to_s) %>",
+  <% if product.sku.present? %>
+  "sku": "<%= product.sku %>",
+  "mpn": "<%= product.sku %>",
+  <% end %>
+  "brand": {
+    "@type": "Brand",
+    "name": "<%= current_account.name %>"
+  },
+  <% if product.product_categories.any? %>
+  "category": "<%= product.product_categories.map(&:name).join(', ') %>",
+  <% end %>
+  "offers": {
+    "@type": "Offer",
+    "url": "<%= product_url(product) %>",
+    "priceCurrency": "<%= current_account.storefront.currency || 'USD' %>",
+    "price": "<%= product.price %>",
+    <% if product.compare_at_price.present? && product.compare_at_price > product.price %>
+    "priceValidUntil": "<%= (Date.today + 30.days).iso8601 %>",
+    <% end %>
+    "availability": "<%= product.inventory_quantity && product.inventory_quantity > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' %>",
+    "seller": {
+      "@type": "Organization",
+      "name": "<%= current_account.name %>"
+    }
+  }
+  <% if product.product_type == 'digital' %>
+  ,"additionalProperty": {
+    "@type": "PropertyValue",
+    "name": "Product Type",
+    "value": "Digital Download"
+  }
+  <% end %>
+}
+</script>

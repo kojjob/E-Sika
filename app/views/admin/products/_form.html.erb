@@ -1,0 +1,203 @@
+<%= form_with model: [:admin, product], class: "space-y-8 divide-y divide-gray-200" do |f| %>
+  <div class="space-y-8 divide-y divide-gray-200">
+    <div>
+      <div>
+        <h3 class="text-base font-semibold leading-6 text-gray-900">Product Information</h3>
+        <p class="mt-1 text-sm text-gray-500">This information will be displayed publicly on the product page.</p>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+        <div class="sm:col-span-4">
+          <%= f.label :name, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.text_field :name, required: true, class: "py-3 px-4 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product.errors[:name].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product.errors[:name].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-6">
+          <%= f.label :description, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.text_area :description, rows: 4, class: "py-3 px-4 block w-full rounded-md border-0 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product.errors[:description].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product.errors[:description].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-3">
+          <%= f.label :product_type, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.select :product_type, Product::PRODUCT_TYPES.map { |type| [type.titleize, type] }, {}, class: "py-3 px-4 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product.errors[:product_type].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product.errors[:product_type].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-3">
+          <%= f.label :status, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.select :status, Product::STATUSES.map { |status| [status.titleize, status] }, {}, class: "py-3 px-4 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product.errors[:status].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product.errors[:status].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-2">
+          <%= f.label :price, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2 relative rounded-md shadow-sm">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+              <span class="text-gray-500 sm:text-sm">$</span>
+            </div>
+            <%= f.number_field :price, step: '0.01', min: 0, required: true, class: "py-3 px-4 block w-full rounded-md border-0 py-1.5 pl-7 pr-12 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product.errors[:price].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product.errors[:price].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-2">
+          <%= f.label :compare_at_price, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2 relative rounded-md shadow-sm">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+              <span class="text-gray-500 sm:text-sm">$</span>
+            </div>
+            <%= f.number_field :compare_at_price, step: '0.01', min: 0, class: "py-3 px-4 block w-full rounded-md border-0 py-1.5 pl-7 pr-12 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product.errors[:compare_at_price].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product.errors[:compare_at_price].join(", ") %></p>
+          <% end %>
+          <p class="mt-2 text-xs text-gray-500">Optional. Used to show a discounted price.</p>
+        </div>
+
+        <div class="sm:col-span-2">
+          <%= f.label :sku, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.text_field :sku, class: "py-3 px-4 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6", placeholder: "Auto-generated if blank" %>
+          </div>
+          <% if product.errors[:sku].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product.errors[:sku].join(", ") %></p>
+          <% end %>
+          <p class="mt-2 text-xs text-gray-500">Leave blank for auto-generation. Format: PREFIX-XXXX-HHMM</p>
+        </div>
+
+        <div class="sm:col-span-2">
+          <%= f.label :barcode, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.text_field :barcode, class: "py-3 px-4 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product.errors[:barcode].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product.errors[:barcode].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-6">
+          <div class="relative flex gap-x-3">
+            <div class="flex h-6 items-center">
+              <%= f.check_box :taxable, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600" %>
+            </div>
+            <div class="text-sm leading-6">
+              <label for="product_taxable" class="font-medium text-gray-900">Charge tax on this product</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="sm:col-span-3">
+          <%= f.label :weight, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.number_field :weight, step: '0.01', min: 0, class: "py-3 px-4 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product.errors[:weight].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product.errors[:weight].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-3">
+          <%= f.label :weight_unit, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.select :weight_unit, Product::WEIGHT_UNITS.map { |unit| [unit.upcase, unit] }, {}, class: "py-3 px-4 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <% if product.errors[:weight_unit].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= product.errors[:weight_unit].join(", ") %></p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-8">
+      <div>
+        <h3 class="text-base font-semibold leading-6 text-gray-900">SEO Optimization</h3>
+        <p class="mt-1 text-sm text-gray-500">Optimize this product for search engines. These fields help improve your product's visibility in search results.</p>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+        <div class="sm:col-span-4">
+          <%= f.label :meta_title, "SEO Title", class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.text_field :meta_title, class: "py-3 px-4 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <p class="mt-2 text-xs text-gray-500">Recommended length: 50-60 characters. Leave blank to use product name.</p>
+        </div>
+
+        <div class="sm:col-span-6">
+          <%= f.label :meta_description, "SEO Description", class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.text_area :meta_description, rows: 3, class: "py-3 px-4 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <p class="mt-2 text-xs text-gray-500">Recommended length: 120-160 characters. Include relevant keywords and a call-to-action. Leave blank to use truncated product description.</p>
+        </div>
+
+        <div class="sm:col-span-6">
+          <%= f.label :meta_keywords, "SEO Keywords", class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.text_field :meta_keywords, class: "py-3 px-4 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <p class="mt-2 text-xs text-gray-500">Comma-separated keywords related to this product. Leave blank to auto-generate from product name and categories.</p>
+        </div>
+
+        <div class="sm:col-span-4">
+          <%= f.label :slug, "URL Slug", class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.text_field :slug, class: "py-3 px-4 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" %>
+          </div>
+          <p class="mt-2 text-xs text-gray-500">The URL-friendly version of the product name. Leave blank to auto-generate from product name.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-8">
+      <div>
+        <h3 class="text-base font-semibold leading-6 text-gray-900">Categories</h3>
+        <p class="mt-1 text-sm text-gray-500">Select which categories this product belongs to.</p>
+      </div>
+      <div class="mt-6">
+        <div class="space-y-2">
+          <% current_account.product_categories.each do |category| %>
+            <div class="relative flex items-start">
+              <div class="flex h-6 items-center">
+                <%= check_box_tag 'product[product_category_ids][]', category.id, product.product_categories.include?(category), id: "product_category_#{category.id}", class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600" %>
+              </div>
+              <div class="ml-3 text-sm leading-6">
+                <label for="product_category_<%= category.id %>" class="font-medium text-gray-900"><%= category.name %></label>
+                <% if category.description.present? %>
+                  <p class="text-gray-500"><%= category.description %></p>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pt-5">
+    <div class="flex justify-end gap-x-3">
+      <%= link_to 'Cancel', admin_products_path, class: "rounded-md bg-white py-2 px-3 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+      <%= f.submit class: "inline-flex justify-center rounded-md bg-indigo-600 py-2 px-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+    </div>
+  </div>
+<% end %>

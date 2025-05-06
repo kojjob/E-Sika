@@ -1,0 +1,217 @@
+/* Dark mode styles */
+.dark {
+  color-scheme: dark;
+}
+
+.dark body {
+  @apply bg-gray-900 text-gray-100;
+}
+
+.dark .bg-white {
+  @apply bg-gray-800;
+}
+
+.dark .bg-gray-50 {
+  @apply bg-gray-900;
+}
+
+.dark .bg-gray-100 {
+  @apply bg-gray-800;
+}
+
+.dark .text-gray-900 {
+  @apply text-gray-100;
+}
+
+.dark .text-gray-800 {
+  @apply text-gray-200;
+}
+
+.dark .text-gray-700 {
+  @apply text-gray-300;
+}
+
+.dark .text-gray-600 {
+  @apply text-gray-400;
+}
+
+.dark .text-gray-500 {
+  @apply text-gray-400;
+}
+
+.dark .text-indigo-700 {
+  @apply text-indigo-300;
+}
+
+.dark .text-indigo-800 {
+  @apply text-indigo-300;
+}
+
+.dark .border-gray-200 {
+  @apply border-gray-700;
+}
+
+.dark .border-gray-100 {
+  @apply border-gray-700;
+}
+
+.dark .shadow {
+  @apply shadow-gray-900;
+}
+
+.dark .shadow-sm {
+  @apply shadow-gray-900;
+}
+
+.dark .shadow-md {
+  @apply shadow-gray-900;
+}
+
+/* Card styles */
+.dark .bg-indigo-50 {
+  @apply bg-indigo-900 bg-opacity-30;
+}
+
+.dark .bg-purple-50 {
+  @apply bg-purple-900 bg-opacity-30;
+}
+
+.dark .bg-pink-50 {
+  @apply bg-pink-900 bg-opacity-30;
+}
+
+.dark .bg-blue-50 {
+  @apply bg-blue-900 bg-opacity-30;
+}
+
+.dark .bg-green-50 {
+  @apply bg-green-900 bg-opacity-30;
+}
+
+.dark .bg-yellow-50 {
+  @apply bg-yellow-900 bg-opacity-30;
+}
+
+.dark .bg-red-50 {
+  @apply bg-red-900 bg-opacity-30;
+}
+
+/* Hover states */
+.dark .hover\:bg-gray-50:hover {
+  @apply hover:bg-gray-800;
+}
+
+.dark .hover\:bg-indigo-50:hover {
+  @apply hover:bg-indigo-900 hover:bg-opacity-50;
+}
+
+.dark .hover\:bg-gray-100:hover {
+  @apply hover:bg-gray-700;
+}
+
+/* Form elements */
+.dark input {
+  @apply bg-gray-800 border-gray-700 text-gray-100;
+}
+
+.dark input::placeholder {
+  @apply text-gray-500;
+}
+
+/* Table styles */
+.dark .divide-gray-200 > * + * {
+  @apply divide-gray-700;
+}
+
+.dark .divide-gray-300 > * + * {
+  @apply divide-gray-700;
+}
+
+.dark tbody.bg-white {
+  @apply bg-gray-800;
+}
+
+.dark thead.bg-gray-50 {
+  @apply bg-gray-900;
+}
+
+/* Ring colors */
+.dark .ring-black {
+  @apply ring-white ring-opacity-10;
+}
+
+/* Dropdown panels */
+.dark .origin-top-right {
+  @apply bg-gray-800 ring-gray-700;
+}
+
+/* Chart styles */
+.dark .chart-bar {
+  @apply bg-indigo-500;
+}
+
+/* Custom components */
+.dark .dark\:bg-indigo-900 {
+  @apply bg-indigo-900;
+}
+
+.dark .dark\:bg-opacity-50 {
+  @apply bg-opacity-50;
+}
+
+.dark .dark\:bg-opacity-30 {
+  @apply bg-opacity-30;
+}
+
+.dark .dark\:text-indigo-300 {
+  @apply text-indigo-300;
+}
+
+.dark .dark\:text-indigo-200 {
+  @apply text-indigo-200;
+}
+
+.dark .dark\:text-white {
+  @apply text-white;
+}
+
+.dark .dark\:text-gray-400 {
+  @apply text-gray-400;
+}
+
+.dark .dark\:ring-indigo-400 {
+  @apply ring-indigo-400;
+}
+
+.dark .dark\:border-gray-700 {
+  @apply border-gray-700;
+}
+
+.dark .dark\:border-gray-800 {
+  @apply border-gray-800;
+}
+
+.dark .dark\:hover\:bg-gray-800:hover {
+  @apply hover:bg-gray-800;
+}
+
+.dark .dark\:hover\:bg-gray-700:hover {
+  @apply hover:bg-gray-700;
+}
+
+.dark .dark\:hover\:bg-gray-600:hover {
+  @apply hover:bg-gray-600;
+}
+
+/* Transitions */
+.transition-colors {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 300ms;
+}
+
+.transition-all {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 300ms;
+}

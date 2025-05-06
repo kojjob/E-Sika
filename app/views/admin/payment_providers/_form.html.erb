@@ -1,0 +1,150 @@
+<%= form_with model: [:admin, payment_provider], class: "space-y-8 divide-y divide-gray-200" do |f| %>
+  <div class="space-y-8 divide-y divide-gray-200">
+    <div>
+      <div>
+        <h3 class="text-base font-semibold leading-6 text-gray-900">Payment Provider Information</h3>
+        <p class="mt-1 text-sm text-gray-500">This information will be used to process payments in your store.</p>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+        <div class="sm:col-span-3">
+          <%= f.label :name, class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.text_field :name, class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6", placeholder: "Stripe" %>
+          </div>
+          <% if payment_provider.errors[:name].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= payment_provider.errors[:name].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-3">
+          <%= f.label :provider_type, "Provider Type", class: "block text-sm font-medium leading-6 text-gray-900" %>
+          <div class="mt-2">
+            <%= f.select :provider_type, 
+                PaymentProvider::PROVIDER_TYPES.map { |type| [type.titleize, type] }, 
+                { include_blank: "Select a provider type" }, 
+                { class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:max-w-xs sm:text-sm sm:leading-6" } %>
+          </div>
+          <% if payment_provider.errors[:provider_type].any? %>
+            <p class="mt-2 text-sm text-red-600"><%= payment_provider.errors[:provider_type].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="sm:col-span-6">
+          <div class="flex items-center">
+            <%= f.check_box :active, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600" %>
+            <%= f.label :active, class: "ml-2 block text-sm font-medium leading-6 text-gray-900" %>
+          </div>
+          <p class="mt-1 text-sm text-gray-500">Active payment providers will be available for customers during checkout.</p>
+        </div>
+
+        <div class="sm:col-span-6">
+          <div class="flex items-center">
+            <%= f.check_box :test_mode, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600" %>
+            <%= f.label :test_mode, "Test Mode", class: "ml-2 block text-sm font-medium leading-6 text-gray-900" %>
+          </div>
+          <p class="mt-1 text-sm text-gray-500">Enable test mode to use sandbox/test credentials instead of production.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-8">
+      <div>
+        <h3 class="text-base font-semibold leading-6 text-gray-900">Provider Credentials</h3>
+        <p class="mt-1 text-sm text-gray-500">Enter the API credentials for this payment provider.</p>
+      </div>
+
+      <div class="mt-6 provider-credentials">
+        <!-- Stripe Credentials -->
+        <div id="stripe-credentials" class="provider-specific-fields hidden">
+          <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+            <div class="sm:col-span-3">
+              <%= f.label :stripe_public_key, "Public Key", class: "block text-sm font-medium leading-6 text-gray-900" %>
+              <div class="mt-2">
+                <%= f.text_field :stripe_public_key, value: payment_provider.credentials_for('public_key'), name: "payment_provider[credentials][public_key]", class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6", placeholder: "pk_test_..." %>
+              </div>
+            </div>
+
+            <div class="sm:col-span-3">
+              <%= f.label :stripe_secret_key, "Secret Key", class: "block text-sm font-medium leading-6 text-gray-900" %>
+              <div class="mt-2">
+                <%= f.text_field :stripe_secret_key, value: payment_provider.credentials_for('secret_key'), name: "payment_provider[credentials][secret_key]", class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6", placeholder: "sk_test_..." %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PayPal Credentials -->
+        <div id="paypal-credentials" class="provider-specific-fields hidden">
+          <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+            <div class="sm:col-span-3">
+              <%= f.label :paypal_client_id, "Client ID", class: "block text-sm font-medium leading-6 text-gray-900" %>
+              <div class="mt-2">
+                <%= f.text_field :paypal_client_id, value: payment_provider.credentials_for('client_id'), name: "payment_provider[credentials][client_id]", class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6", placeholder: "Client ID from PayPal Developer Dashboard" %>
+              </div>
+            </div>
+
+            <div class="sm:col-span-3">
+              <%= f.label :paypal_client_secret, "Client Secret", class: "block text-sm font-medium leading-6 text-gray-900" %>
+              <div class="mt-2">
+                <%= f.text_field :paypal_client_secret, value: payment_provider.credentials_for('client_secret'), name: "payment_provider[credentials][client_secret]", class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6", placeholder: "Client Secret from PayPal Developer Dashboard" %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manual Payment Instructions -->
+        <div id="manual-credentials" class="provider-specific-fields hidden">
+          <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+            <div class="sm:col-span-6">
+              <%= f.label :manual_instructions, "Payment Instructions", class: "block text-sm font-medium leading-6 text-gray-900" %>
+              <div class="mt-2">
+                <%= f.text_area :manual_instructions, value: payment_provider.credentials_for('instructions'), name: "payment_provider[credentials][instructions]", rows: 4, class: "block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6", placeholder: "Enter instructions for customers on how to complete payment (e.g., bank transfer details)" %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pt-5">
+    <div class="flex justify-end gap-x-3">
+      <%= link_to 'Cancel', admin_payment_providers_path, class: "rounded-md bg-white py-2 px-3 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+      <%= f.submit class: "inline-flex justify-center rounded-md bg-indigo-600 py-2 px-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+    </div>
+  </div>
+<% end %>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const providerTypeSelect = document.querySelector('#payment_provider_provider_type');
+    const stripeFields = document.querySelector('#stripe-credentials');
+    const paypalFields = document.querySelector('#paypal-credentials');
+    const manualFields = document.querySelector('#manual-credentials');
+    
+    function updateCredentialFields() {
+      const selectedType = providerTypeSelect.value;
+      
+      // Hide all credential fields first
+      document.querySelectorAll('.provider-specific-fields').forEach(el => {
+        el.classList.add('hidden');
+      });
+      
+      // Show the relevant fields based on the selected provider type
+      if (selectedType === 'stripe') {
+        stripeFields.classList.remove('hidden');
+      } else if (selectedType === 'paypal') {
+        paypalFields.classList.remove('hidden');
+      } else if (selectedType === 'manual') {
+        manualFields.classList.remove('hidden');
+      }
+    }
+    
+    // Update fields on page load
+    updateCredentialFields();
+    
+    // Update fields when the provider type changes
+    providerTypeSelect.addEventListener('change', updateCredentialFields);
+  });
+</script>

@@ -1,0 +1,150 @@
+<div class="bg-white shadow rounded-lg overflow-hidden">
+  <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+    <h3 class="text-lg leading-6 font-medium text-gray-900">Toast Notification System</h3>
+    <p class="mt-1 max-w-2xl text-sm text-gray-500">Interactive demo of the new toast notification system.</p>
+  </div>
+  
+  <div class="px-4 py-5 sm:p-6">
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <!-- Toast Types -->
+      <div class="bg-gray-50 rounded-lg p-6">
+        <h4 class="text-base font-medium text-gray-900 mb-4">Toast Types</h4>
+        
+        <div class="space-y-3">
+          <button type="button" 
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                  onclick="showToast('Operation completed successfully', { type: 'success' })">
+            Success Toast
+          </button>
+          
+          <button type="button" 
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                  onclick="showToast('An error occurred while processing your request', { type: 'error' })">
+            Error Toast
+          </button>
+          
+          <button type="button" 
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
+                  onclick="showToast('Please review your information before proceeding', { type: 'warning' })">
+            Warning Toast
+          </button>
+          
+          <button type="button" 
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  onclick="showToast('Your session will expire in 5 minutes', { type: 'info' })">
+            Info Toast
+          </button>
+        </div>
+      </div>
+      
+      <!-- Toast Options -->
+      <div class="bg-gray-50 rounded-lg p-6">
+        <h4 class="text-base font-medium text-gray-900 mb-4">Toast Options</h4>
+        
+        <div class="space-y-3">
+          <button type="button" 
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  onclick="showToast('This toast has a custom title', { type: 'success', title: 'Custom Title' })">
+            Custom Title
+          </button>
+          
+          <button type="button" 
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  onclick="showToast('This toast will stay until dismissed', { type: 'info', autoHide: false })">
+            Persistent Toast
+          </button>
+          
+          <button type="button" 
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  onclick="showToast('This toast will hide after 2 seconds', { type: 'success', autoHideDelay: 2000 })">
+            Quick Toast (2s)
+          </button>
+          
+          <button type="button" 
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  onclick="showToast('This toast will hide after 10 seconds', { type: 'info', autoHideDelay: 10000 })">
+            Slow Toast (10s)
+          </button>
+        </div>
+      </div>
+      
+      <!-- Multiple Toasts -->
+      <div class="bg-gray-50 rounded-lg p-6 sm:col-span-2">
+        <h4 class="text-base font-medium text-gray-900 mb-4">Multiple Toasts</h4>
+        
+        <div class="space-y-3">
+          <button type="button" 
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  onclick="showMultipleToasts()">
+            Show Multiple Toasts
+          </button>
+          
+          <button type="button" 
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+                  onclick="showSequentialToasts()">
+            Show Sequential Toasts
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Import the toast helper functions
+  function showToast(message, options = {}) {
+    document.dispatchEvent(new CustomEvent('toast:show', {
+      detail: {
+        message,
+        type: options.type || 'info',
+        title: options.title,
+        autoHide: options.autoHide,
+        autoHideDelay: options.autoHideDelay
+      }
+    }));
+  }
+  
+  function showSuccessToast(message, options = {}) {
+    showToast(message, { ...options, type: 'success' });
+  }
+  
+  function showErrorToast(message, options = {}) {
+    showToast(message, { ...options, type: 'error' });
+  }
+  
+  function showWarningToast(message, options = {}) {
+    showToast(message, { ...options, type: 'warning' });
+  }
+  
+  function showInfoToast(message, options = {}) {
+    showToast(message, { ...options, type: 'info' });
+  }
+  
+  // Demo functions
+  function showMultipleToasts() {
+    showSuccessToast('First toast message');
+    showInfoToast('Second toast message');
+    showWarningToast('Third toast message');
+    showErrorToast('Fourth toast message');
+  }
+  
+  function showSequentialToasts() {
+    showSuccessToast('Processing started');
+    
+    setTimeout(() => {
+      showInfoToast('Step 1 completed');
+    }, 1000);
+    
+    setTimeout(() => {
+      showInfoToast('Step 2 completed');
+    }, 2000);
+    
+    setTimeout(() => {
+      showInfoToast('Step 3 completed');
+    }, 3000);
+    
+    setTimeout(() => {
+      showSuccessToast('All steps completed successfully');
+    }, 4000);
+  }
+</script>

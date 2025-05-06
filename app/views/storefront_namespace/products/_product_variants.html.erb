@@ -1,0 +1,47 @@
+<%# @param product [Product] the product to display variants for %>
+
+<% if product.product_variants.count > 1 %>
+  <div class="mt-8 animate-fade-in animation-delay-200">
+    <h2 class="text-sm font-medium text-gray-900 mb-3">Available Options</h2>
+    
+    <!-- Visual Variant Selector -->
+    <div id="variant-selector" class="mt-2">
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <% product.product_variants.each_with_index do |variant, index| %>
+          <div class="variant-option relative cursor-pointer <%= index == 0 ? 'ring-2 ring-blue-500' : '' %> rounded-lg border border-gray-200 p-3 hover:border-gray-300 focus:outline-none"
+               data-variant-id="<%= variant.id %>"
+               data-price="<%= variant.price %>"
+               data-compare-price="<%= variant.compare_at_price %>"
+               data-inventory="<%= variant.inventory_quantity %>">
+            
+            <!-- Variant Name -->
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-medium text-gray-900"><%= variant.name %></h3>
+              
+              <!-- Checkmark for Selected Variant -->
+              <div class="variant-check <%= index == 0 ? 'visible' : 'invisible' %>">
+                <svg class="h-5 w-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+            </div>
+            
+            <!-- Variant Price -->
+            <p class="mt-1 text-sm text-gray-700">
+              <%= number_to_currency(variant.price) %>
+            </p>
+            
+            <!-- Variant Availability -->
+            <% if variant.inventory_quantity <= 0 %>
+              <span class="mt-1 block text-xs text-red-600">Out of stock</span>
+            <% elsif variant.inventory_quantity < 10 %>
+              <span class="mt-1 block text-xs text-orange-600">Only <%= variant.inventory_quantity %> left</span>
+            <% else %>
+              <span class="mt-1 block text-xs text-green-600">In stock</span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

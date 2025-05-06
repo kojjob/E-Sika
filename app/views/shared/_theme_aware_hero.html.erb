@@ -1,0 +1,228 @@
+<%
+  # Get theme settings from the storefront
+  theme_settings = @storefront&.settings_for('theme_settings', {}) || {}
+
+  # Default values if settings are not present
+  primary_color = theme_settings['primary_color'] || '#3B82F6'
+  secondary_color = theme_settings['secondary_color'] || '#1E40AF'
+  accent_color = theme_settings['accent_color'] || '#EC4899'
+  text_color = theme_settings['text_color'] || '#111827'
+  background_color = theme_settings['background_color'] || '#FFFFFF'
+  font_family = theme_settings['font_family'] || 'Inter, sans-serif'
+  hero_style = theme_settings['hero_style'] || 'standard'
+  hero_image = theme_settings['hero_image_url'] || 'https://images.unsplash.com/photo-1573855619003-97b4799dcd8b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=2070&q=80'
+  hero_title = theme_settings['hero_title'] || 'Discover Amazing Products for Your Lifestyle'
+  hero_subtitle = theme_settings['hero_subtitle'] || 'Shop our curated collection of high-quality products designed to enhance your everyday life.'
+  hero_cta_text = theme_settings['hero_cta_text'] || 'Shop Now'
+  hero_cta_url = theme_settings['hero_cta_url'] || '#featured-products'
+%>
+
+<style>
+  /* Hero-specific theme styles */
+  .theme-hero {
+    font-family: var(--font-family);
+  }
+
+  .theme-hero-gradient {
+    background: linear-gradient(to right, <%= secondary_color %>CC, <%= primary_color %>99, transparent);
+  }
+
+  .theme-hero-cta {
+    background-color: <%= primary_color %>;
+  }
+
+  .theme-hero-cta:hover {
+    background-color: <%= darken_color(primary_color, 10) rescue primary_color %>;
+  }
+
+  .theme-hero-cta-secondary {
+    color: <%= primary_color %>;
+  }
+
+  .theme-hero-cta-secondary:hover {
+    color: <%= darken_color(primary_color, 10) rescue primary_color %>;
+  }
+
+  .theme-hero-stat-icon {
+    background-color: <%= primary_color %>;
+  }
+
+  /* Custom styles based on hero_style */
+  <% if hero_style == 'minimal' %>
+  .theme-hero {
+    padding: 4rem 0;
+  }
+  .theme-hero-title {
+    font-size: 2.5rem;
+  }
+  <% elsif hero_style == 'fullscreen' %>
+  .theme-hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+  }
+  .theme-hero-title {
+    font-size: 4rem;
+  }
+  <% else %>
+  .theme-hero {
+    padding: 6rem 0;
+  }
+  .theme-hero-title {
+    font-size: 3.5rem;
+  }
+  <% end %>
+
+  @keyframes blob {
+    0% {
+      transform: translate(0px, 0px) scale(1);
+    }
+    33% {
+      transform: translate(30px, -50px) scale(1.1);
+    }
+    66% {
+      transform: translate(-20px, 20px) scale(0.9);
+    }
+    100% {
+      transform: translate(0px, 0px) scale(1);
+    }
+  }
+
+  .animate-blob {
+    animation: blob 7s infinite;
+  }
+
+  .animation-delay-2000 {
+    animation-delay: 2s;
+  }
+
+  .animation-delay-4000 {
+    animation-delay: 4s;
+  }
+</style>
+
+<section class="theme-hero relative overflow-hidden bg-gray-900">
+  <!-- Background Image with Overlay -->
+  <% hero_image_url = @storefront&.settings_for('theme_settings', {})['hero_image_url'] || hero_image %>
+  <img src="<%= hero_image_url %>"
+       alt="<%= @storefront&.name || @account.name %> Hero Background"
+       class="hero-background absolute inset-0 w-full h-full object-cover opacity-60">
+
+  <!-- Gradient Overlay -->
+  <div class="theme-hero-gradient absolute inset-0"></div>
+
+  <!-- Animated Shapes -->
+  <div class="absolute top-0 left-0 w-full h-full overflow-hidden">
+    <div class="absolute top-[10%] left-[5%] w-64 h-64 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+    <div class="absolute top-[20%] right-[10%] w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+    <div class="absolute bottom-[10%] left-[20%] w-80 h-80 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
+  </div>
+
+  <!-- Hero Content -->
+  <div class="hero-content relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 lg:py-40">
+    <div class="max-w-3xl">
+      <h1 class="theme-hero-title font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+        <%= hero_title %>
+      </h1>
+      <p class="mt-6 text-xl text-indigo-100 max-w-2xl">
+        <%= hero_subtitle %>
+      </p>
+      <div class="mt-10 flex flex-col sm:flex-row gap-4">
+        <a href="<%= hero_cta_url %>" class="theme-hero-cta inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white hover:bg-indigo-700 md:text-lg">
+          <%= hero_cta_text %>
+          <svg class="ml-2 -mr-1 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </a>
+        <a href="#" class="theme-hero-cta-secondary inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md bg-white hover:bg-gray-50 md:text-lg">
+          Learn More
+        </a>
+      </div>
+    </div>
+
+    <!-- Floating Stats -->
+    <div class="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-3 opacity-0 animate-fadeIn" style="animation-delay: 0.6s;">
+      <div class="bg-white/10 backdrop-blur-lg rounded-lg p-6 transform hover:scale-105 transition-all duration-300">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 theme-hero-stat-icon rounded-md p-3">
+            <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="ml-4">
+            <dt class="text-lg font-medium text-white">Best Prices</dt>
+            <dd class="mt-1 text-gray-300">Competitive pricing on all our products</dd>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white/10 backdrop-blur-lg rounded-lg p-6 transform hover:scale-105 transition-all duration-300">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 bg-purple-500 rounded-md p-3">
+            <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div class="ml-4">
+            <dt class="text-lg font-medium text-white">Quality Guaranteed</dt>
+            <dd class="mt-1 text-gray-300">All products are carefully selected</dd>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white/10 backdrop-blur-lg rounded-lg p-6 transform hover:scale-105 transition-all duration-300">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 bg-pink-500 rounded-md p-3">
+            <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <div class="ml-4">
+            <dt class="text-lg font-medium text-white">Fast Shipping</dt>
+            <dd class="mt-1 text-gray-300">Quick delivery to your doorstep</dd>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave Divider -->
+  <div class="absolute bottom-0 left-0 right-0">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" class="w-full h-auto">
+      <path fill="#ffffff" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,133.3C672,139,768,181,864,181.3C960,181,1056,139,1152,122.7C1248,107,1344,117,1392,122.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+    </svg>
+  </div>
+</section>
+
+<!-- Category Quick Links -->
+<section class="py-12 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center">
+      <h2 class="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">Shop by Category</h2>
+      <p class="mt-4 max-w-2xl mx-auto text-xl text-gray-500">Browse our collections and find exactly what you're looking for.</p>
+    </div>
+
+    <div class="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+      <% @categories&.each do |category| %>
+        <a href="#" class="group">
+          <div class="aspect-w-1 aspect-h-1 rounded-lg overflow-hidden bg-gray-100 group-hover:opacity-75">
+            <img src="https://source.unsplash.com/random/300x300/?<%= category.name.parameterize %>" alt="<%= category.name %>" class="w-full h-full object-center object-cover">
+          </div>
+          <h3 class="mt-4 text-base font-medium text-gray-900 text-center"><%= category.name %></h3>
+        </a>
+      <% end %>
+
+      <!-- Fallback categories if none are provided -->
+      <% if @categories.blank? || @categories.length < 6 %>
+        <% ['Electronics', 'Fashion', 'Home', 'Beauty', 'Sports', 'Books'].first(6 - (@categories&.length || 0)).each do |category_name| %>
+          <a href="#" class="group">
+            <div class="aspect-w-1 aspect-h-1 rounded-lg overflow-hidden bg-gray-100 group-hover:opacity-75">
+              <img src="https://source.unsplash.com/random/300x300/?<%= category_name.parameterize %>" alt="<%= category_name %>" class="w-full h-full object-center object-cover">
+            </div>
+            <h3 class="mt-4 text-base font-medium text-gray-900 text-center"><%= category_name %></h3>
+          </a>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</section>

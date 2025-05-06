@@ -1,0 +1,207 @@
+<!-- Order Confirmation Page -->
+<div class="bg-gray-50 py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mx-auto">
+      <!-- Store Logo -->
+      <div class="flex justify-center mb-8">
+        <%= link_to root_path do %>
+          <% if current_storefront.logo.attached? %>
+            <%= image_tag current_storefront.logo.variant(resize_to_fit: [240, 80]), alt: current_storefront.name, class: "h-12 w-auto" %>
+          <% else %>
+            <h1 class="text-2xl font-bold text-gray-900"><%= current_storefront.name %></h1>
+          <% end %>
+        <% end %>
+      </div>
+      
+      <!-- Confirmation Banner -->
+      <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+        <!-- Thank You Message -->
+        <div class="bg-green-500 px-6 py-10 text-center">
+          <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
+            <svg class="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h2 class="text-2xl font-bold text-white tracking-tight">Thank you for your order!</h2>
+          <p class="mt-2 text-lg text-green-50">
+            Your order has been confirmed and will be shipping soon.
+          </p>
+        </div>
+        
+        <!-- Order Details -->
+        <div class="px-6 py-6 sm:px-8 sm:py-8">
+          <!-- Order Number and Date -->
+          <div class="pb-5 border-b border-gray-200 flex flex-col sm:flex-row sm:justify-between">
+            <div>
+              <h3 class="text-lg leading-6 font-medium text-gray-900">Order <span class="font-bold">#<%= @order.order_number %></span></h3>
+              <p class="mt-1 max-w-2xl text-sm text-gray-500">Placed on <%= @order.created_at.strftime("%B %-d, %Y") %></p>
+            </div>
+            <div class="mt-4 sm:mt-0">
+              <%= link_to "View order details", order_path(@order), class: "text-sm font-medium text-blue-600 hover:text-blue-500" %>
+            </div>
+          </div>
+          
+          <!-- Order Summary -->
+          <div class="mt-6 pb-5 border-b border-gray-200">
+            <h4 class="sr-only">Items</h4>
+            <div class="space-y-4">
+              <% @order.order_line_items.where(line_item_type: 'product').each do |line_item| %>
+                <div class="flex items-center">
+                  <div class="flex-shrink-0 w-16 h-16 border border-gray-200 rounded-md overflow-hidden">
+                    <% if line_item.product.images.attached? %>
+                      <%= image_tag line_item.product.images.first.variant(resize_to_fill: [64, 64]), class: "w-full h-full object-center object-cover" %>
+                    <% else %>
+                      <div class="w-full h-full bg-gray-200 flex items-center justify-center">
+                        <svg class="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                      </div>
+                    <% end %>
+                  </div>
+                  <div class="ml-4 flex-1 flex flex-col">
+                    <div>
+                      <div class="flex justify-between text-base font-medium text-gray-900">
+                        <h5><%= line_item.title %></h5>
+                        <p class="ml-4"><%= number_to_currency(line_item.price * line_item.quantity) %></p>
+                      </div>
+                      <% if line_item.variant_title.present? %>
+                        <p class="mt-1 text-sm text-gray-500"><%= line_item.variant_title %></p>
+                      <% end %>
+                    </div>
+                    <div class="flex-1 flex items-end justify-between text-sm">
+                      <p class="text-gray-500">Qty <%= line_item.quantity %></p>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+          
+          <!-- Order Totals -->
+          <div class="mt-6 space-y-2 text-sm">
+            <div class="flex justify-between">
+              <p class="text-gray-500">Subtotal</p>
+              <p class="text-gray-900"><%= number_to_currency(@order.subtotal_price) %></p>
+            </div>
+            <div class="flex justify-between">
+              <p class="text-gray-500">Shipping</p>
+              <p class="text-gray-900"><%= number_to_currency(@order.shipping_price) %></p>
+            </div>
+            <div class="flex justify-between">
+              <p class="text-gray-500">Tax</p>
+              <p class="text-gray-900"><%= number_to_currency(@order.total_tax) %></p>
+            </div>
+            <% if @order.total_discounts > 0 %>
+              <div class="flex justify-between">
+                <p class="text-gray-500">Discounts</p>
+                <p class="text-gray-900">-<%= number_to_currency(@order.total_discounts) %></p>
+              </div>
+            <% end %>
+            <div class="flex justify-between font-medium pt-2 border-t border-gray-200">
+              <p class="text-gray-900">Total</p>
+              <p class="text-gray-900"><%= number_to_currency(@order.total_price) %></p>
+            </div>
+          </div>
+          
+          <!-- Shipping & Payment Information -->
+          <div class="mt-8 grid grid-cols-1 gap-y-8 sm:grid-cols-2 sm:gap-x-6">
+            <!-- Shipping Information -->
+            <div>
+              <h4 class="text-base font-medium text-gray-900 mb-2">Shipping Information</h4>
+              <div class="text-sm text-gray-700">
+                <p class="font-medium"><%= @order.shipping_address['first_name'] %> <%= @order.shipping_address['last_name'] %></p>
+                <p><%= @order.shipping_address['address1'] %></p>
+                <% if @order.shipping_address['address2'].present? %>
+                  <p><%= @order.shipping_address['address2'] %></p>
+                <% end %>
+                <p>
+                  <%= @order.shipping_address['city'] %>, 
+                  <%= @order.shipping_address['province'] %> 
+                  <%= @order.shipping_address['zip'] %>
+                </p>
+                <p><%= @order.shipping_address['country'] %></p>
+                <p class="mt-2"><%= @order.phone %></p>
+                <p class="mt-4 text-gray-500 border-t border-gray-200 pt-2">
+                  <% shipping_line = @order.order_line_items.find_by(line_item_type: 'shipping') %>
+                  <%= shipping_line&.title || 'Standard Shipping' %>
+                </p>
+              </div>
+            </div>
+            
+            <!-- Payment Information -->
+            <div>
+              <h4 class="text-base font-medium text-gray-900 mb-2">Payment Information</h4>
+              <div class="text-sm text-gray-700">
+                <p class="font-medium">Payment Method</p>
+                <div class="flex items-center mt-1">
+                  <% case @order.payment_method %>
+                  <% when 'credit_card' %>
+                    <svg class="h-8 w-8 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <rect x="3" y="5" width="18" height="14" rx="2" ry="2" stroke-width="2" />
+                      <line x1="3" y1="10" x2="21" y2="10" stroke-width="2" />
+                    </svg>
+                    <span class="ml-2">Credit Card</span>
+                  <% when 'paypal' %>
+                    <svg class="h-6 w-6 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M6.5 8c0-2.21 1.79-4 4-4h5c2.21 0 4 1.79 4 4v1h-2V8c0-1.105-.895-2-2-2h-5c-1.105 0-2 .895-2 2v1h-2V8zm13 2v2c0 2.21-1.79 4-4 4h-5c-2.21 0-4-1.79-4-4v-1h2v1c0 1.105.895 2 2 2h5c1.105 0 2-.895 2-2v-2h2zm-3 5v1c0 2.21-1.79 4-4 4h-5c-2.21 0-4-1.79-4-4v-1h2v1c0 1.105.895 2 2 2h5c1.105 0 2-.895 2-2v-1h2z" stroke-width="0" fill="currentColor" />
+                    </svg>
+                    <span class="ml-2">PayPal</span>
+                  <% when 'bank_transfer' %>
+                    <svg class="h-6 w-6 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M3 8l7.5-5 7.5 5M5 10h14v10H5V10z" stroke-width="2" />
+                      <line x1="8" y1="14" x2="16" y2="14" stroke-width="2" />
+                      <line x1="8" y1="17" x2="12" y2="17" stroke-width="2" />
+                    </svg>
+                    <span class="ml-2">Bank Transfer</span>
+                  <% else %>
+                    <span>Other Payment Method</span>
+                  <% end %>
+                </div>
+                
+                <p class="mt-4 text-gray-500 border-t border-gray-200 pt-2">
+                  <span class="font-medium">Status:</span> 
+                  <% case @order.financial_status %>
+                  <% when 'paid' %>
+                    <span class="text-green-600 font-medium">Paid</span>
+                  <% when 'pending' %>
+                    <span class="text-yellow-600 font-medium">Pending</span>
+                  <% when 'awaiting' %>
+                    <span class="text-blue-600 font-medium">Awaiting Payment</span>
+                  <% else %>
+                    <span class="text-gray-600 font-medium"><%= @order.financial_status&.titleize %></span>
+                  <% end %>
+                </p>
+                
+                <% if @order.payment_method == 'bank_transfer' %>
+                  <div class="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md text-yellow-700 text-sm">
+                    <p class="font-medium">Please complete your bank transfer using these details:</p>
+                    <p class="mt-1">Account: E-Sika Inc.</p>
+                    <p>Bank: National Bank</p>
+                    <p>Account #: 1234567890</p>
+                    <p>Reference: #<%= @order.order_number %></p>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Next Steps -->
+          <div class="mt-8 pt-6 border-t border-gray-200 space-y-4">
+            <h4 class="text-base font-medium text-gray-900">What happens next?</h4>
+            <p class="text-sm text-gray-500">
+              You will receive an email confirmation at <strong><%= @order.email %></strong>. 
+              We'll notify you when your order has been shipped.
+            </p>
+            
+            <div class="mt-6 flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0">
+              <%= link_to "Continue Shopping", root_path, class: "w-full sm:w-auto inline-flex justify-center items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+              <% if @order.financial_status == 'paid' %>
+                <%= link_to "Download Receipt", order_receipt_path(@order, format: :pdf), class: "w-full sm:w-auto inline-flex justify-center items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
