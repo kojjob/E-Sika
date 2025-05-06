@@ -34,7 +34,7 @@ gem "discard", "~> 1.3"
 gem "friendly_id", "~> 5.5"
 
 # For pagination
-gem "pagy", "~> 6.0"
+gem "pagy", "~> 9.3"
 
 # For authorization
 gem "pundit", "~> 2.3"
